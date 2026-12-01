@@ -273,8 +273,9 @@ function Revision({ maestro, revisorId, alTerminar }: PropsRevision) {
 
       <div className="moderacion-acciones">
         <p>
-          Comprueba que el nombre de la cédula coincida con <strong>{maestro.nombre}</strong> y que el documento se lea
-          completo.
+          Comprueba que el nombre de la cédula coincida con <strong>{maestro.nombre}</strong> y que se lean los datos.
+          El <strong>número de documento</strong> debe venir tapado (no es el RUN): si se lee, rechaza la cédula y pide
+          otra foto.
         </p>
 
         {errorAccion && (

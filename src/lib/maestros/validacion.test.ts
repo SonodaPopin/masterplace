@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  extensionCedula,
-  formatearTamano,
+  faltaEnCedula,
   mensajeErrorDatos,
   puntoEWKT,
   redondearCoordenada,
@@ -51,29 +50,39 @@ describe('validarPerfilMaestro', () => {
 })
 
 describe('validarArchivoCedula', () => {
-  it('acepta JPG, PNG y PDF de hasta 5 MB', () => {
+  it('acepta JPG y PNG de hasta 5 MB', () => {
     expect(validarArchivoCedula({ type: 'image/jpeg', size: 1000 })).toBeUndefined()
     expect(validarArchivoCedula({ type: 'image/png', size: TAMANO_MAXIMO_CEDULA })).toBeUndefined()
-    expect(validarArchivoCedula({ type: 'application/pdf', size: 1000 })).toBeUndefined()
   })
 
   it('rechaza archivo faltante, otro tipo o más de 5 MB', () => {
     expect(validarArchivoCedula(null)).toBeDefined()
     expect(validarArchivoCedula({ type: 'image/heic', size: 1000 })).toBeDefined()
+    // El PDF no se puede tapar en el navegador (#63).
+    expect(validarArchivoCedula({ type: 'application/pdf', size: 1000 })).toBeDefined()
     expect(validarArchivoCedula({ type: 'image/jpeg', size: TAMANO_MAXIMO_CEDULA + 1 })).toBeDefined()
   })
 })
 
-describe('ruta y formato de la cédula', () => {
-  it('pone el id del maestro como primera carpeta', () => {
-    expect(rutaCedula('abc', 'image/png', 123)).toBe('abc/cedula-123.png')
-    expect(extensionCedula('image/jpeg')).toBe('jpg')
-    expect(extensionCedula('application/pdf')).toBe('pdf')
+describe('rutaCedula', () => {
+  it('pone el id del maestro como primera carpeta y siempre es .jpg', () => {
+    expect(rutaCedula('abc', 123)).toBe('abc/cedula-123.jpg')
+  })
+})
+
+describe('faltaEnCedula', () => {
+  it('solo deja enviar la imagen tapada y revisada', () => {
+    expect(faltaEnCedula({ tipo: 'lista', imagen: new Blob() })).toBeNull()
+    for (const tipo of ['vacia', 'buscando', 'sin_tapar', 'sin_revisar'] as const) {
+      expect(faltaEnCedula({ tipo })?.error).toBeTruthy()
+    }
   })
 
-  it('muestra el tamaño en KB o MB', () => {
-    expect(formatearTamano(2048)).toBe('2 KB')
-    expect(formatearTamano(1.5 * 1024 * 1024)).toBe('1,5 MB')
+  it('lleva el foco a lo que falta en cada momento', () => {
+    expect(faltaEnCedula({ tipo: 'vacia' })?.campo).toBe('cedula')
+    expect(faltaEnCedula({ tipo: 'buscando' })?.campo).toBe('cedula-a-mano')
+    expect(faltaEnCedula({ tipo: 'sin_tapar' })?.campo).toBe('cedula-tapar')
+    expect(faltaEnCedula({ tipo: 'sin_revisar' })?.campo).toBe('cedula-revisada')
   })
 })
 

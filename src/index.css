@@ -389,6 +389,57 @@ code { font-size: 0.9em; background: var(--color-primario-suave); padding: 1px 6
 
 .aviso-info { background: var(--color-primario-suave); color: var(--color-primario); border-color: #bfd9d4; margin: 0; }
 
+/* Cédula: ejemplo, tapado del número y revisión (#63) */
+.cedula-ejemplo { display: flex; align-items: center; gap: 16px; margin: 0 0 12px; }
+.cedula-ejemplo-imagen { position: relative; flex: 0 0 200px; }
+.cedula-ejemplo-imagen img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: var(--sombra-suave); }
+/* Posición del número en public/carnet_prueba.png (1200 × 760): si cambia la imagen, cambia esto. */
+.cedula-ejemplo-marca {
+  position: absolute; left: 34.5%; top: 50.4%; width: 20%; height: 7.2%;
+  border: 2px solid var(--color-error); border-radius: 3px; box-shadow: 0 0 0 2px #fff;
+}
+.cedula-ejemplo figcaption { font-size: 0.92rem; color: var(--color-texto-suave); }
+.cedula-indicacion { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px; }
+.cedula-buscando {
+  padding: 18px; border: 1px solid var(--color-borde); border-radius: var(--radio); background: var(--color-fondo);
+}
+.cedula-buscando .girador {
+  flex-shrink: 0; margin-top: 4px; border-color: var(--color-borde); border-top-color: var(--color-primario);
+}
+.cedula-acciones { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+.cedula-acciones .boton { flex: 1 1 180px; }
+.cedula-revision {
+  display: block; width: 100%; height: auto; border: 1px solid var(--color-borde); border-radius: var(--radio-chico);
+}
+
+.tapar-foto { position: relative; margin-bottom: 12px; user-select: none; }
+.tapar-foto canvas {
+  display: block; width: 100%; height: auto; border-radius: var(--radio-chico); cursor: crosshair;
+}
+/* touch-action: al arrastrar el rectángulo no se mueve la página; sobre el resto de la foto sí se puede desplazar. */
+.tapar-rectangulo { position: absolute; background: #000; outline: 2px solid #fff; cursor: move; touch-action: none; }
+.tapar-rectangulo::before { content: ''; position: absolute; inset: -12px; }
+.tapar-rectangulo-activo { opacity: 0.6; }
+.tapar-esquina {
+  position: absolute; right: -22px; bottom: -22px; display: grid; place-items: center; width: 44px; height: 44px;
+  cursor: nwse-resize; touch-action: none;
+}
+.tapar-esquina::after {
+  content: ''; width: 20px; height: 20px; border: 3px solid #fff; border-radius: 50%;
+  background: var(--color-primario); box-shadow: 0 0 0 1px var(--color-primario);
+}
+.tapar-botones summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
+.tapar-botones summary::before { content: '▸'; margin-right: 8px; }
+.tapar-botones[open] summary::before { content: '▾'; }
+.tapar-botones [role='group'] { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+.tapar-botones .boton { padding: 0 8px; }
+
+@media (max-width: 520px) {
+  .cedula-ejemplo { flex-direction: column; align-items: stretch; }
+  .cedula-ejemplo-imagen { flex-basis: auto; }
+  .tapar-botones [role='group'] { grid-template-columns: 1fr 1fr; }
+}
+
 /* Zona para elegir la cédula */
 .zona-archivo {
   position: relative; display: flex; align-items: center; gap: 16px; padding: 18px; min-height: 96px;
@@ -397,16 +448,11 @@ code { font-size: 0.9em; background: var(--color-primario-suave); padding: 1px 6
 }
 .zona-archivo:hover { border-color: var(--color-primario); background: var(--color-primario-suave); }
 .zona-archivo:has(input:focus-visible) { outline: 3px solid var(--color-foco); outline-offset: 2px; }
-.zona-archivo-lista { border-style: solid; border-color: var(--color-primario); background: var(--color-primario-suave); }
 .campo-con-error .zona-archivo { border-color: var(--color-error); background: #fffafa; }
 .zona-archivo-icono {
   display: grid; place-items: center; flex-shrink: 0; width: 56px; height: 56px;
   border-radius: var(--radio-chico); background: var(--color-superficie); color: var(--color-primario);
   box-shadow: var(--sombra-suave);
-}
-.zona-archivo-miniatura {
-  flex-shrink: 0; width: 88px; height: 56px; object-fit: cover;
-  border-radius: 6px; box-shadow: var(--sombra-suave);
 }
 .zona-archivo-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .zona-archivo-texto strong { overflow-wrap: anywhere; }
