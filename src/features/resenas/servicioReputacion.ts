@@ -2,6 +2,7 @@ import { supabase } from '../../lib/supabase'
 import { promedioBayesiano } from '../../lib/reputacion/promedioBayesiano'
 
 export type ResenaPublica = {
+  id: string
   calificacion: number
   comentario: string | null
   creada_en: string
