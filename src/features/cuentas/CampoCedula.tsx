@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import Icono from '../../components/Icono'
+import { camaraBloqueada, MENSAJES_CAMARA, type ProblemaCamara } from '../../lib/maestros/camara'
 import { RECTANGULO_INICIAL, type Rectangulo } from '../../lib/maestros/tapado'
 import { TIPOS_CEDULA, validarArchivoCedula, type EstadoCedula } from '../../lib/maestros/validacion'
 import { buscarNumero, DETECCION_ACTIVA } from './buscarNumero'
+import CamaraCedula from './CamaraCedula'
+import './camaraCedula.css'
 import { crearImagenTapada, prepararImagen } from './imagenCedula'
 import TaparNumero from './TaparNumero'
 
@@ -20,10 +23,20 @@ const ERROR_SIN_MOVER = 'Primero mueve el rectángulo negro hasta cubrir el núm
 
 type Momento = 'elegir' | 'abriendo' | 'buscando' | 'tapar' | 'revisar'
 
-// Cédula (#63): elegir la foto → la app busca el número y lo tapa (si no lo encuentra, lo tapa la persona) →
-// revisar la imagen que se enviará. La foto original se queda en el navegador; el formulario solo recibe la tapada.
+/** Si vale la pena ofrecer la cámara: el navegador la permite y la página usa HTTPS (o es localhost). */
+function camaraDisponible(): boolean {
+  return window.isSecureContext && !!navigator.mediaDevices?.getUserMedia
+}
+
+// Cédula (#63): tomar la foto con la cámara (con un marco guía) o elegirla → la app busca el número y lo tapa (si no
+// lo encuentra, lo tapa la persona) → revisar la imagen que se enviará. La foto original se queda en el navegador; el
+// formulario solo recibe la tapada. Si no se puede usar la cámara, queda la opción de elegir una foto.
 export default function CampoCedula({ renovacion, error, deshabilitado, alCambiar }: Props) {
   const [momento, setMomento] = useState<Momento>('elegir')
+  // Se esconde si el navegador no la permite o si ya falló de una forma que no se arregla reintentando.
+  const [camaraUsable, setCamaraUsable] = useState(camaraDisponible)
+  const [camaraAbierta, setCamaraAbierta] = useState(false)
+  const [avisoCamara, setAvisoCamara] = useState<string | null>(null)
   const [base, setBase] = useState<HTMLCanvasElement | null>(null)
   const [rectangulo, setRectangulo] = useState<Rectangulo>(RECTANGULO_INICIAL)
   // Sin detección, el rectángulo aparece en un lugar cualquiera: hay que moverlo antes de poder grabarlo.
@@ -37,6 +50,9 @@ export default function CampoCedula({ renovacion, error, deshabilitado, alCambia
   const foto = useRef<AbortController | null>(null)
   const busqueda = useRef<AbortController | null>(null)
   const entrada = useRef<HTMLInputElement>(null)
+  const botonCamara = useRef<HTMLButtonElement>(null)
+  const focoAlCerrar = useRef<'camara' | 'archivo' | null>(null)
+  const focoAlElegir = useRef(false)
   const indicacion = useRef<HTMLParagraphElement>(null)
   const campo = useRef<HTMLDivElement>(null)
 
@@ -66,12 +82,67 @@ export default function CampoCedula({ renovacion, error, deshabilitado, alCambia
     if (!enOtroCampo) indicacion.current?.focus()
   }, [momento])
 
-  async function elegir(evento: ChangeEvent<HTMLInputElement>) {
+  function elegir(evento: ChangeEvent<HTMLInputElement>) {
     const elegido = evento.target.files?.[0] ?? null
     // Permite volver a elegir el mismo archivo.
     evento.target.value = ''
-    if (!elegido) return
+    if (elegido) void procesar(elegido)
+  }
 
+  function abrirCamara() {
+    setAvisoCamara(null)
+    setCamaraAbierta(true)
+  }
+
+  function capturada(fotoTomada: Blob) {
+    setCamaraAbierta(false)
+    void procesar(fotoTomada)
+  }
+
+  function cerrarCamara(problema?: ProblemaCamara) {
+    setCamaraAbierta(false)
+    focoAlCerrar.current = 'camara'
+    if (problema) {
+      setAvisoCamara(MENSAJES_CAMARA[problema])
+      if (camaraBloqueada(problema)) {
+        setCamaraUsable(false)
+        // El botón de la cámara desaparece: el foco pasa a elegir una foto.
+        focoAlCerrar.current = 'archivo'
+      }
+    }
+  }
+
+  // Mientras la cámara está abierta, el resto de la página está inactivo y no acepta el foco: se mueve recién
+  // cuando ya se quitó (con Escape, React la quita después del cuadro siguiente).
+  useEffect(() => {
+    if (camaraAbierta || !focoAlCerrar.current) return
+    ;(focoAlCerrar.current === 'camara' ? botonCamara.current : entrada.current)?.focus()
+    focoAlCerrar.current = null
+  }, [camaraAbierta])
+
+  // Vuelve a ofrecer la cámara y la galería. La foto anterior se descarta.
+  function cambiarDeFoto() {
+    foto.current?.abort()
+    busqueda.current?.abort()
+    setBase(null)
+    setTapada(null)
+    setRevisada(false)
+    setTapando(false)
+    setMomento('elegir')
+    alCambiar({ tipo: 'vacia' })
+    focoAlElegir.current = true
+  }
+
+  // Después de «Cambiar foto», cuando ya se ven las opciones: el foco pasa a la primera.
+  useEffect(() => {
+    if (momento !== 'elegir' || !focoAlElegir.current) return
+    focoAlElegir.current = false
+    ;(botonCamara.current ?? entrada.current)?.focus()
+  }, [momento])
+
+  // Mismo camino para una foto elegida y una tomada con la cámara.
+  async function procesar(elegido: Blob) {
+    setAvisoCamara(null)
     foto.current?.abort()
     busqueda.current?.abort()
     const actual = new AbortController()
@@ -183,7 +254,7 @@ export default function CampoCedula({ renovacion, error, deshabilitado, alCambia
     <button
       type="button"
       className="boton boton-fantasma"
-      onClick={() => entrada.current?.click()}
+      onClick={cambiarDeFoto}
       disabled={deshabilitado || tapando}
     >
       Cambiar foto
@@ -214,8 +285,35 @@ export default function CampoCedula({ renovacion, error, deshabilitado, alCambia
             </figcaption>
           </figure>
 
+          {avisoCamara && (
+            <p className="cedula-aviso" role="alert">
+              <Icono nombre="alerta" tamano={16} />
+              {avisoCamara}
+            </p>
+          )}
+
+          {camaraUsable && (
+            <>
+              <button
+                ref={botonCamara}
+                type="button"
+                className="boton boton-primario cedula-camara"
+                onClick={abrirCamara}
+                disabled={deshabilitado || momento === 'abriendo'}
+                aria-describedby="cedula-camara-ayuda"
+              >
+                <Icono nombre="camara" />
+                Tomar la foto con la cámara
+              </button>
+              <p id="cedula-camara-ayuda" className="cedula-o">
+                Te mostramos un marco para encuadrar la cédula. Si prefieres, elige una foto:
+              </p>
+            </>
+          )}
+
           <label className="zona-archivo" htmlFor="cedula">
             <input
+              ref={entrada}
               id="cedula"
               type="file"
               className="solo-lector"
@@ -231,7 +329,10 @@ export default function CampoCedula({ renovacion, error, deshabilitado, alCambia
             </span>
             <span className="zona-archivo-texto">
               <strong>{momento === 'abriendo' ? 'Abriendo la foto…' : 'Toca para elegir la foto'}</strong>
-              <span>Desde tu galería o la cámara. Todavía no se envía.</span>
+              <span>
+                {camaraUsable ? 'Desde tu galería o tus archivos.' : 'Desde tu galería o la cámara.'} Todavía no se
+                envía.
+              </span>
             </span>
           </label>
           <p id="cedula-ayuda" className="campo-ayuda">
@@ -239,17 +340,9 @@ export default function CampoCedula({ renovacion, error, deshabilitado, alCambia
             código QR también tiene tus datos.
           </p>
         </>
-      ) : (
-        // Con una foto elegida, el selector se abre con «Cambiar foto» y sale del orden del teclado.
-        <input
-          ref={entrada}
-          type="file"
-          hidden
-          accept={TIPOS_CEDULA.join(',')}
-          onChange={elegir}
-          aria-labelledby="cedula-etiqueta"
-        />
-      )}
+      ) : null}
+
+      {camaraAbierta && <CamaraCedula alCapturar={capturada} alCerrar={cerrarCamara} />}
 
       {momento === 'buscando' && (
         <div className="cedula-buscando">

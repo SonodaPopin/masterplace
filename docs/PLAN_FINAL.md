@@ -98,6 +98,12 @@ Cada una se documenta en la bitácora como iteración: disparador, alternativas,
   **Límites:** depende de esa revisión, así que el administrador rechaza la cédula si el número se lee. Además, la
   cédula nueva repite el número en microtexto en el anverso (Resolución exenta 466 de 2024 del Registro Civil), y eso
   no se tapa.
+- **Foto con la cámara y un marco guía (cambio del 02-12):** la opción principal abre la cámara del navegador con un
+  marco del tamaño de la cédula, y solo se guarda esa parte. La foto queda derecha y sin el fondo, que es lo que más le
+  cuesta al OCR. Si la persona no da permiso, no hay cámara o el navegador no la permite, se elige una foto como antes.
+  **Alternativa descartada:** pedir también el reverso. Allí el número aparece de nuevo (en las líneas de abajo y,
+  probablemente, en el QR), así que habría que taparlo casi entero, y el administrador no lo necesita para verificar la
+  identidad: se guardarían más datos personales sin ganar nada.
 - **Vigencia de 90 días**, como Mercado Público: al aprobar se guarda la fecha de vencimiento (no la imagen); al vencer,
   el sello de identidad caduca y se pide subir la cédula otra vez.
 - **OCR solo para ubicar el número (cambio del 01-12):** E1 dejó fuera del alcance leer los datos de la cédula con
