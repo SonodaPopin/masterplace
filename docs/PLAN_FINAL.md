@@ -100,7 +100,9 @@ Cada una se documenta en la bitácora como iteración: disparador, alternativas,
   no se tapa.
 - **Foto con la cámara y un marco guía (cambio del 02-12):** la opción principal abre la cámara del navegador con un
   marco del tamaño de la cédula, y solo se guarda esa parte. La foto queda derecha y sin el fondo, que es lo que más le
-  cuesta al OCR. Si la persona no da permiso, no hay cámara o el navegador no la permite, se elige una foto como antes.
+  cuesta al OCR. Usa la cámara trasera principal y, en Chrome, una foto real en vez de un cuadro del video: en la
+  prueba con un Samsung S25, Chrome abría una cámara de foco fijo y la cédula salía borrosa. Si la persona no da
+  permiso, no hay cámara o el navegador no la permite, se elige una foto como antes.
   **Alternativa descartada:** pedir también el reverso. Allí el número aparece de nuevo (en las líneas de abajo y,
   probablemente, en el QR), así que habría que taparlo casi entero, y el administrador no lo necesita para verificar la
   identidad: se guardarían más datos personales sin ganar nada.

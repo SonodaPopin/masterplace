@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { camaraBloqueada, MENSAJES_CAMARA, problemaCamara, PROPORCION_CEDULA, recorteDelMarco } from './camara'
+import {
+  camaraBloqueada,
+  camaraPrincipal,
+  esTrasera,
+  MENSAJES_CAMARA,
+  problemaCamara,
+  PROPORCION_CEDULA,
+  recorteDelMarco,
+  zonaEnFoto,
+} from './camara'
 
 describe('recorteDelMarco', () => {
   it('sin margen y con el video del mismo tamaño que la vista, recorta justo el marco', () => {
@@ -48,6 +57,59 @@ describe('recorteDelMarco', () => {
     expect(recorte.x).toBe(15)
     expect(recorte.y).toBe(15)
     expect(recorte.x + recorte.ancho).toBe(Math.ceil((10.2 + 50.3) * 1.5))
+  })
+})
+
+describe('zonaEnFoto', () => {
+  it('foto del mismo tamaño y proporción que el video: la misma zona (sin margen)', () => {
+    const t = { ancho: 1080, alto: 1920 }
+    const zona = { x: 100, y: 700, ancho: 800, alto: 505 }
+    expect(zonaEnFoto(t, t, zona, 0)).toEqual(zona)
+  })
+
+  it('foto 4:3 con más resolución: el video 16:9 es su franja central', () => {
+    // Celular vertical: video 2160 × 3840 y foto 3000 × 4000. El video corresponde a 2250 × 4000 al centro de la foto.
+    const video = { ancho: 2160, alto: 3840 }
+    const foto = { ancho: 3000, alto: 4000 }
+    const zona = recorteDelMarco(video, video, { x: 0, y: 0, ancho: 2160, alto: 3840 }, 0)
+    expect(zonaEnFoto(video, foto, zona, 0)).toEqual({ x: 375, y: 0, ancho: 2250, alto: 4000 })
+  })
+
+  it('con margen agranda la zona y no se sale de la foto', () => {
+    const video = { ancho: 1000, alto: 2000 }
+    const zona = { x: 100, y: 800, ancho: 800, alto: 500 }
+    const r = zonaEnFoto(video, video, zona, 0.1)
+    expect(r).toEqual({ x: 20, y: 750, ancho: 960, alto: 600 })
+    expect(zonaEnFoto(video, video, { x: 0, y: 0, ancho: 1000, alto: 2000 }, 0.1)).toEqual({ x: 0, y: 0, ancho: 1000, alto: 2000 })
+  })
+
+  it('si la foto viene girada respecto del video, no adivina', () => {
+    expect(zonaEnFoto({ ancho: 1080, alto: 1920 }, { ancho: 4000, alto: 3000 }, { x: 0, y: 0, ancho: 10, alto: 10 })).toBeNull()
+  })
+})
+
+describe('elegir la cámara', () => {
+  it('reconoce las traseras por su nombre', () => {
+    for (const e of ['camera2 0, facing back', 'Back Camera', 'Cámara trasera', 'Rear camera', 'Cámara posterior'])
+      expect(esTrasera(e)).toBe(true)
+    for (const e of ['camera2 1, facing front', 'Front Camera', 'Cámara delantera', 'Integrated Webcam', ''])
+      expect(esTrasera(e)).toBe(false)
+  })
+
+  it('Android: la de número más bajo, aunque no venga primera', () => {
+    expect(camaraPrincipal(['camera2 2, facing back', 'camera2 0, facing back', 'camera2 3, facing back'])).toBe(1)
+    expect(camaraPrincipal(['camera 2, facing back', 'camera 4, facing back'])).toBe(0)
+  })
+
+  it('iPhone: la que no es ultra gran angular, teleobjetivo, dual ni triple', () => {
+    expect(camaraPrincipal(['Back Ultra Wide Camera', 'Back Triple Camera', 'Back Camera', 'Back Telephoto Camera'])).toBe(2)
+    expect(camaraPrincipal(['Cámara ultra gran angular trasera', 'Cámara trasera', 'Cámara teleobjetivo trasera'])).toBe(1)
+  })
+
+  it('si no reconoce ninguna, la primera', () => {
+    expect(camaraPrincipal(['Back Ultra Wide Camera', 'Back Dual Camera'])).toBe(0)
+    expect(camaraPrincipal(['', ''])).toBe(0)
+    expect(camaraPrincipal([])).toBe(0)
   })
 })
 
