@@ -1,18 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { rpcMock } = vi.hoisted(() => ({
-  rpcMock: vi.fn(),
-}))
+const { rpcMock, selectMock, fromMock } = vi.hoisted(() => {
+  const selectMock = vi.fn()
+  return { rpcMock: vi.fn(), selectMock, fromMock: vi.fn(() => ({ select: selectMock })) }
+})
 
 vi.mock('../../lib/supabase', () => ({
   supabase: {
     rpc: rpcMock,
+    from: fromMock,
   },
 }))
 
 import {
   denunciarResena,
   listarDenunciasPendientes,
+  misDenuncias,
   resolverDenuncia,
   traducirErrorDenuncia,
 } from './servicioDenuncias'
@@ -116,5 +119,29 @@ describe('servicio de denuncias', () => {
   it('resolverDenuncia traduce SOLO_ADMIN', async () => {
     rpcMock.mockResolvedValue({ data: null, error: { message: 'SOLO_ADMIN' } })
     await expect(resolverDenuncia('d1', false)).rejects.toThrow(/administrador/)
+  })
+
+  it('misDenuncias devuelve el estado por reseña (la base solo entrega las propias)', async () => {
+    selectMock.mockResolvedValue({
+      data: [
+        { resena_id: 'r1', estado: 'pendiente' },
+        { resena_id: 'r2', estado: 'descartada' },
+      ],
+      error: null,
+    })
+    const estados = await misDenuncias()
+    expect(fromMock).toHaveBeenLastCalledWith('denuncias')
+    expect(selectMock).toHaveBeenLastCalledWith('resena_id, estado')
+    expect([...estados]).toEqual([
+      ['r1', 'pendiente'],
+      ['r2', 'descartada'],
+    ])
+  })
+
+  it('misDenuncias: sin datos, vacío; con error, mensaje traducido', async () => {
+    selectMock.mockResolvedValue({ data: null, error: null })
+    expect((await misDenuncias()).size).toBe(0)
+    selectMock.mockResolvedValue({ data: null, error: { message: 'permission denied for table denuncias' } })
+    await expect(misDenuncias()).rejects.toThrow(/No tienes permiso/)
   })
 })

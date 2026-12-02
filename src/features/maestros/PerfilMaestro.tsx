@@ -15,6 +15,8 @@ import {
 } from '../../lib/resenas/presentacion'
 import { supabase, supabaseConfigurado } from '../../lib/supabase'
 import { crearOReutilizarContacto } from '../contacto/servicioContactos'
+import DenunciarResena from '../denuncias/DenunciarResena'
+import { misDenuncias, type EstadoDenuncia } from '../denuncias/servicioDenuncias'
 import ComentarioResena from '../resenas/ComentarioResena'
 import { obtenerReputacionMaestro, type ReputacionMaestro } from '../resenas/servicioReputacion'
 import './perfilMaestro.css'
@@ -149,6 +151,8 @@ export default function PerfilMaestro() {
   }
 
   const nombre = maestro && (nombrePublico(nombreDeRelacion(maestro.perfiles)) ?? 'Maestro verificado')
+  // Solo el maestro dueño del perfil puede denunciar sus reseñas (#66); la base lo vuelve a comprobar.
+  const esDueno = rol === 'maestro' && usuario?.id === maestroId
   const comunas = nombresDeComunas((maestro?.coberturas ?? []).map((c) => c.comuna_id))
 
   return (
@@ -264,7 +268,7 @@ export default function PerfilMaestro() {
               </p>
             )}
 
-            {reputacion && <Resenas reputacion={reputacion} />}
+            {reputacion && <Resenas reputacion={reputacion} esDueno={esDueno} />}
           </section>
         </>
       )}
@@ -291,8 +295,22 @@ function ResumenReputacion({ reputacion }: { reputacion: ReputacionMaestro }) {
   )
 }
 
-function Resenas({ reputacion }: { reputacion: ReputacionMaestro }) {
+function Resenas({ reputacion, esDueno }: { reputacion: ReputacionMaestro; esDueno: boolean }) {
   const { cantidadResenas, promedioBruto: promedio, resenas } = reputacion
+  // Reseñas que el dueño ya denunció. Si no se pueden leer, igual se muestra «Denunciar»: la base evita duplicados.
+  const [denuncias, setDenuncias] = useState<Map<string, EstadoDenuncia>>(new Map())
+
+  useEffect(() => {
+    if (!esDueno) return
+    let vigente = true
+    misDenuncias()
+      .then((estados) => vigente && setDenuncias(estados))
+      .catch(() => {})
+    return () => {
+      vigente = false
+    }
+  }, [esDueno])
+
   if (cantidadResenas === 0 || promedio === null) {
     return <p className="texto-suave">Este maestro todavía no tiene reseñas.</p>
   }
@@ -327,6 +345,13 @@ function Resenas({ reputacion }: { reputacion: ReputacionMaestro }) {
         </ul>
       </div>
 
+      {esDueno && (
+        <p className="aviso aviso-info perfil-aviso-denuncias">
+          Este es tu perfil. Si una reseña es ofensiva, falsa o publica datos personales, puedes denunciarla para que
+          el equipo la revise.
+        </p>
+      )}
+
       <ul className="perfil-resenas-lista">
         {resenas.map((resena) => (
           <li key={resena.id}>
@@ -339,6 +364,13 @@ function Resenas({ reputacion }: { reputacion: ReputacionMaestro }) {
               <ComentarioResena comentario={resena.comentario} />
             ) : (
               <p className="texto-suave">Sin comentario.</p>
+            )}
+            {esDueno && (
+              <DenunciarResena
+                resenaId={resena.id}
+                estado={denuncias.get(resena.id)}
+                alDenunciar={() => setDenuncias((actuales) => new Map(actuales).set(resena.id, 'pendiente'))}
+              />
             )}
           </li>
         ))}

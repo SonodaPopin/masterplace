@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
 import Icono from '../../components/Icono'
+import ListaDenuncias from '../denuncias/ListaDenuncias'
 import { useSesion } from '../../lib/auth/contexto'
 import { supabaseConfigurado } from '../../lib/supabase'
 import { COMUNAS_PILOTO } from '../../lib/catalogos/comunas'
@@ -22,7 +23,7 @@ import {
 } from './api'
 
 // RF-2 · RF-8 · Panel de moderación: el administrador revisa la cédula de cada maestro pendiente y la aprueba
-// o la rechaza con motivo. Responsable: Diego.
+// o la rechaza con motivo. Responsable: Diego. La pestaña «Denuncias» (#66, Gabriel) está en ../denuncias.
 
 type Acceso = 'verificando' | 'admin' | 'denegado' | 'error'
 
@@ -54,10 +55,7 @@ export default function PanelModeracion() {
     <section className="moderacion" aria-labelledby="titulo-moderacion">
       <p className="chip">Administración · RF-2 · RF-8</p>
       <h1 id="titulo-moderacion">Panel de moderación</h1>
-      <p className="texto-suave">
-        Maestros que subieron su cédula y esperan verificación. Al aprobar, la cédula se borra y el maestro aparece en
-        la búsqueda.
-      </p>
+      <p className="texto-suave">Revisa la identidad de los maestros nuevos y las reseñas que fueron denunciadas.</p>
 
       {!supabaseConfigurado && (
         <p className="aviso" role="note">
@@ -79,8 +77,91 @@ export default function PanelModeracion() {
           No pudimos comprobar tus permisos. Intenta recargar la página.
         </p>
       )}
-      {acceso === 'admin' && <ListaPendientes revisorId={usuario.id} />}
+      {acceso === 'admin' && <Pestanas revisorId={usuario.id} />}
     </section>
+  )
+}
+
+type Pestana = 'cedulas' | 'denuncias'
+const PESTANAS: Pestana[] = ['cedulas', 'denuncias']
+
+// Cédulas (RF-2) y denuncias (RF-8, #66). Las dos listas se cargan al entrar, así la pestaña muestra cuántas denuncias
+// esperan; la oculta queda con `hidden`. Flechas, Inicio y Fin cambian de pestaña (patrón de pestañas de ARIA).
+function Pestanas({ revisorId }: { revisorId: string }) {
+  const [activa, setActiva] = useState<Pestana>('cedulas')
+  const [cantidadDenuncias, setCantidadDenuncias] = useState<number | null>(null)
+  const botones = useRef<Record<Pestana, HTMLButtonElement | null>>({ cedulas: null, denuncias: null })
+
+  function teclas(evento: KeyboardEvent<HTMLDivElement>) {
+    const i = PESTANAS.indexOf(activa)
+    const destino =
+      evento.key === 'ArrowRight'
+        ? PESTANAS[(i + 1) % PESTANAS.length]
+        : evento.key === 'ArrowLeft'
+          ? PESTANAS[(i - 1 + PESTANAS.length) % PESTANAS.length]
+          : evento.key === 'Home'
+            ? PESTANAS[0]
+            : evento.key === 'End'
+              ? PESTANAS[PESTANAS.length - 1]
+              : null
+    if (!destino) return
+    evento.preventDefault()
+    setActiva(destino)
+    botones.current[destino]?.focus()
+  }
+
+  const pestana = (valor: Pestana, contenido: ReactNode) => (
+    <button
+      ref={(b) => {
+        botones.current[valor] = b
+      }}
+      type="button"
+      role="tab"
+      id={`pestana-${valor}`}
+      className="moderacion-pestana"
+      aria-selected={activa === valor}
+      aria-controls={`panel-${valor}`}
+      tabIndex={activa === valor ? 0 : -1}
+      onClick={() => setActiva(valor)}
+    >
+      {contenido}
+    </button>
+  )
+
+  return (
+    <>
+      <div role="tablist" aria-label="Qué revisar" className="moderacion-pestanas" onKeyDown={teclas}>
+        {pestana('cedulas', 'Cédulas')}
+        {pestana(
+          'denuncias',
+          <>
+            Denuncias
+            {cantidadDenuncias ? (
+              <span className="moderacion-contador">
+                {cantidadDenuncias}
+                <span className="solo-lector"> pendientes</span>
+              </span>
+            ) : null}
+          </>,
+        )}
+      </div>
+
+      <div role="tabpanel" className="moderacion-panel" id="panel-cedulas" aria-labelledby="pestana-cedulas" hidden={activa !== 'cedulas'}>
+        <p className="texto-suave">
+          Maestros que subieron su cédula y esperan verificación. Al aprobar, la cédula se borra y el maestro aparece en
+          la búsqueda.
+        </p>
+        <ListaPendientes revisorId={revisorId} />
+      </div>
+
+      <div role="tabpanel" className="moderacion-panel" id="panel-denuncias" aria-labelledby="pestana-denuncias" hidden={activa !== 'denuncias'}>
+        <p className="texto-suave">
+          Reseñas que un maestro denunció en su perfil. Si la ocultas, deja de verse y no cuenta en su promedio; si la
+          descartas, sigue publicada. La decisión queda en la auditoría.
+        </p>
+        <ListaDenuncias alCambiarCantidad={setCantidadDenuncias} />
+      </div>
+    </>
   )
 }
 
