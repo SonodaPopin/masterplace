@@ -1,3 +1,9 @@
+-- estadisticas_resenas solo cuenta maestros visibles al público (#130) · aditiva
+-- Es security definer y la puede ejecutar anon, así que se salta RLS: repite aquí la condición de la política
+-- maestros_select_publico (verificada y con la identidad vigente).
+-- Requiere 20261125000000_buscar_maestros_reputacion.sql. Aplicarla DESPUÉS de esa: si se aplica antes, la del 25
+-- vuelve a crear la función sin este filtro.
+
 create or replace function public.estadisticas_resenas()
 returns table (
   maestro_id uuid,
@@ -18,6 +24,7 @@ as $$
   join public.maestros m on m.id = c.maestro_id
   where not r.oculta
     and m.estado_identidad = 'verificada'
+    and m.identidad_vence_en > now()
   group by c.maestro_id;
 $$;
 
