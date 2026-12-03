@@ -63,7 +63,35 @@ Al utilizar un prior fijo de $C = 3$ con peso $m = 5$, un maestro nuevo con una 
 
 ## viii. Efecto verificado
 
-Al comparar `p_orden = 'distancia'` frente a `p_orden = 'reputacion'` sobre el conjunto con reseñas (`9` maestros):
+Búsqueda sin filtro de oficio en Concepción (comuna `8101`, punto `-36.8269, -73.0498`), con `buscar_maestros` en los dos órdenes: `p_orden = 'distancia'` y `p_orden = 'reputacion'` («Mejor evaluados»).
+
+### Producción (03-12-2026)
+
+Ejecutada en la base de producción por la API pública (rol `anon`, solo lectura), con las reseñas de demostración de `supabase/seed_resenas.sql` ya cargadas. Devuelve 20 maestros: 9 de la semilla y 11 cuentas creadas por el equipo y por participantes de la validación. Esas 11 se muestran sin nombre.
+
+| Mejor evaluados | Por distancia | Maestro | Distancia | Reseñas | Promedio | Laplace |
+|---:|---:|---|---:|---:|---:|---:|
+| 1 | 10 | Carlos Rojas Sepúlveda | 5,69 km | 12 | 4,75 | 4,2353 |
+| 2 | 4 | Héctor Contreras Fuentes | 1,03 km | 6 | 4,50 | 3,8182 |
+| 3 | 3 | Juan González Silva | 0,87 km | 6 | 4,17 | 3,6364 |
+| 4 | 15 | Sergio Silva Hernández | 10,57 km | 3 | 4,00 | 3,3750 |
+| 5 | 7 | Cuenta fuera de la semilla A | 3,03 km | 1 | 5,00 | 3,3333 |
+| 6 | 20 | Luis Muñoz Martínez | 11,10 km | 1 | 5,00 | 3,3333 |
+| 7 | 6 | Cuenta fuera de la semilla B | 3,03 km | 1 | 3,00 | 3,0000 |
+| 8 a 20 | 1, 2, 5, 8, 9, 11 a 14 y 16 a 19 | 13 maestros sin reseñas | — | 0 | — | — |
+
+- **Maestros que cambiaron de posición:** `19` de `20`. Solo Juan González mantiene el puesto `3`.
+- **Por qué ocurrió este cambio:**
+  - Los `7` maestros con reseñas pasan a los primeros lugares, ordenados por puntaje de Laplace descendente. Los `13` sin reseñas (`null`) quedan al final, entre sí por distancia ascendente.
+  - **Carlos Rojas** sube del `10` al `1`: con `12` reseñas y promedio `4,75` tiene el puntaje más alto, aunque está a `5,69 km`.
+  - **Héctor Contreras** (`6` reseñas, `4,50`) supera a **Juan González**, que está más cerca. En producción, Juan tiene una reseña real previa de `2` estrellas además de sus `5` de demostración (`6` reseñas, `4,17`).
+  - **Empate:** la cuenta A y **Luis Muñoz** tienen el mismo puntaje (`1` reseña de `5,0`, `3,3333`). El desempate por distancia de la sección vii pone primero a la cuenta A (`3,03 km`) y después a Luis (`11,10 km`).
+  - Una única reseña de `5,0` (`3,33`) queda bajo **Sergio Silva**, con `3` reseñas y promedio `4,0` (`3,375`). Es el efecto buscado con el suavizado (caso A de la sección iv).
+- **Límite:** las reseñas son de demostración y varias cuentas son de prueba. El resultado verifica el comportamiento del ordenamiento, no la reputación real de los maestros.
+
+### Base local (referencia)
+
+Con Supabase local (`npx supabase@latest db reset` y después `seed_resenas.sql`, sin cuentas fuera de la semilla), la misma búsqueda devuelve `9` maestros:
 
 - **Maestros que cambiaron de posición:** `9` de `9` cambiaron de posición (`0` mantuvieron el mismo puesto).
 - **Por qué ocurrió este cambio:**
