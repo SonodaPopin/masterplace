@@ -76,8 +76,11 @@ Commit: `ci: dependabot y umbral de cobertura`.
 
 ### 5. Congelamiento · **viernes 27**
 
-1. Aplica la migración de cambio de Ignacio (`20261124000000_resena_exige_solicitud.sql`) y anótala.
-2. PR `premain → main`; comprueba que Vercel publica la versión nueva.
+1. PR `premain → main`; comprueba que Vercel publica la versión nueva.
+2. Apenas Vercel publique, aplica las migraciones de cambio en este orden y anótalas:
+   `20261124000000_resena_exige_solicitud.sql` (Ignacio) y `20261203000000_contacto_abierto_y_vigente.sql`, que le
+   devuelve a `crear_o_reutilizar_contacto` la vigencia de 90 días. Antes de publicar no: con ellas, la versión
+   anterior de `main` no puede crear reseñas.
 3. Recorre el flujo completo en la versión publicada (registro de maestro con RUT, búsqueda, contacto, solicitud,
    reseña, denuncia).
 4. Borra la cuenta de prueba «Cliente Prueba Claude» y su contacto vacío con Ricardo Venegas Orellana. Recuerda que
