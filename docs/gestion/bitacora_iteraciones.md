@@ -78,10 +78,10 @@ decisión está en `docs/PLAN_FINAL.md` §2 y §3. Estado al 21-11; se actualiza
 
 | # | Observación (resumen) | Qué cambiamos | Evidencia | Estado |
 |---|---|---|---|---|
-| O3 | Usar la fórmula de Laplace para ordenar por reseñas | Se adopta Laplace por estrellas, `L = (n·r + 15)/(n + 5)`: un voto ficticio por cada estrella, es decir, el promedio bayesiano con C = 3 fijo y m = 5. Ordena la búsqueda («Mejor evaluados»); en pantalla se muestra el promedio real con la cantidad de reseñas. Ver Iteración 6 | `docs/ciencias/CI-2_*.md`, `src/lib/reputacion/` | En curso |
-| O4 | Validar el código con un bot en GitHub | Repositorio con reglas de ramas (CI obligatoria y una revisión antes de fusionar), CodeQL, Dependabot y escaneo de secretos | Rulesets y pestaña *Security* del repositorio | Hecho (21-11 |
-| O5 | Planificar en un kanban y hacer seguimiento | Tablero de GitHub Projects: un issue por tarea con responsable, fecha límite, horas estimadas y reales; comentario diario «Hice / Mañana / Me bloquea» en el issue | Tablero del proyecto; `docs/equipo/COMO_TRABAJAMOS.md` §4 | En curso |
-| O6 | Se trabajó «retroactivamente»: cada uno esperaba lo que otro subía a `main` | Contratos primero: la migración aditiva y el archivo de servicio con sus tipos se fusionan antes que las pantallas, y cada uno trabaja en paralelo contra ese contrato (cinco contratos, del 22 al 23-11) | `docs/equipo/COMO_TRABAJAMOS.md` §1; historial de PR | En curso |
+| O3 | Usar la fórmula de Laplace para ordenar por reseñas | Se adopta Laplace por estrellas, `L = (n·r + 15)/(n + 5)`: un voto ficticio por cada estrella, es decir, el promedio bayesiano con C = 3 fijo y m = 5. Ordena la búsqueda («Mejor evaluados»); en pantalla se muestra el promedio real con la cantidad de reseñas. Ver Iteración 6 | `docs/ciencias/CI-2_*.md`, `src/lib/reputacion/` | Hecho (03-12) |
+| O4 | Validar el código con un bot en GitHub | Repositorio con reglas de ramas (CI obligatoria y una revisión antes de fusionar), CodeQL, Dependabot y escaneo de secretos | Rulesets y pestaña *Security* del repositorio | Hecho (21-11) |
+| O5 | Planificar en un kanban y hacer seguimiento | Tablero de GitHub Projects: un issue por tarea con responsable, fecha límite, horas estimadas y reales; comentario diario «Hice / Mañana / Me bloquea» en el issue | Tablero del proyecto; `docs/equipo/COMO_TRABAJAMOS.md` §4 | Hecho (03-12) |
+| O6 | Se trabajó «retroactivamente»: cada uno esperaba lo que otro subía a `main` | Contratos primero: la migración aditiva y el archivo de servicio con sus tipos se fusionan antes que las pantallas, y cada uno trabaja en paralelo contra ese contrato (cinco contratos, del 22 al 23-11) | `docs/equipo/COMO_TRABAJAMOS.md` §1; historial de PR | Hecho (27-11) |
 | O7 | Solo hay pruebas unitarias; faltan pruebas de navegabilidad y de un usuario que intente superar los límites | Pruebas extremo a extremo con Playwright en la CI y pruebas de abuso documentadas (acceso a `/admin` sin ser admin, reseñar sin servicio realizado, archivos falsos, XSS, textos enormes, sesión expirada, 375 px, solo teclado) | `docs/pruebas/`, job de la CI | En curso |
 | O8 | El manejo de la cédula debería parecerse al de Mercado Público (RUT, número de serie, vigencia) | RUT con dígito verificador y único; el número de documento se tapa en el navegador antes de subir; vigencia de 90 días. Se descarta pedir el número de serie (minimización de datos, Ley 21.719). Ver Iteración 8 | `src/lib/rut/`, migración de RUT y vigencia, registro de maestro | En curso |
 
@@ -239,8 +239,14 @@ parciales o en revisión y 1 pendiente: la Integración 2 no se cumplió ese dí
   Intercambio: con C = 3 un maestro nuevo y bueno parte más abajo que con el promedio global (con 1 reseña de 5, 3,33
   frente a ≈ 4,42). Por eso el valor suavizado solo se usa para **ordenar**; en pantalla se muestra el promedio real
   con la cantidad de reseñas («★ 4,6 · 12 reseñas»).
-- **Efecto verificado:** [PENDIENTE, lo aporta Pedro el 27-11: orden de la búsqueda antes y después con los datos de
-  la semilla, y pruebas de la función.]
+- **Efecto verificado (03-12, Pedro, `docs/ciencias/CI-2_reputacion.md` §viii):** con las reseñas de la semilla, se
+  comparó `buscar_maestros` ordenando por distancia y por reputación en la comuna 8101 (9 maestros). Con «Mejor
+  evaluados», los 5 maestros con reseñas quedan arriba ordenados por Laplace y los 4 sin reseñas quedan al final, por
+  distancia. El maestro con 12 reseñas y promedio 4,75 (L = 4,24) sube del 5.º al 1.º lugar, y uno con 6 reseñas y
+  promedio 4,50 (L = 3,82) supera a uno con 5 reseñas y promedio 4,60 (L = 3,80): más reseñas pesan más que una
+  pequeña diferencia de promedio, que es lo que se buscaba. El maestro con 1 sola reseña de 5 queda con L = 3,33,
+  detrás de los que tienen más reseñas, como se anticipó en el intercambio. La consulta tarda ≈ 1 ms (RNF-2,
+  `docs/pruebas/mediciones_rnf.md`).
 
 ### Iteración 7 · Solicitud de servicio dentro del chat (20-11-2026)
 
@@ -257,8 +263,10 @@ parciales o en revisión y 1 pendiente: la Integración 2 no se cumplió ese dí
   `revisar_identidad` en la Iteración 2). Cambian RB-2 y RB-7: la reseña exige una solicitud realizada y hay una
   reseña por solicitud, no por contacto, así un cliente que vuelve a contratar al mismo maestro puede reseñar cada
   trabajo.
-- **Efecto verificado:** [PENDIENTE, lo aportan Hugo (pruebas TA-02 a TA-04) e Ignacio (pruebas en la base): no se
-  puede reseñar sin solicitud realizada, ni dos veces, ni marcar «Realizado» antes de tiempo.]
+- **Efecto verificado (parcial, 03-12):** las 9 pruebas de `src/lib/solicitudes/reglas.test.ts` (Ignacio) confirman
+  los límites de tiempo: no se puede marcar «Realizado» ni 1 ms antes de las 2 horas desde la fecha acordada, y no se
+  puede reseñar 1 ms después de los 30 días. [PENDIENTE: prueba de que no se puede reseñar sin solicitud realizada ni
+  dos veces (Hugo, TA-02 a TA-04). La migración que lo exige en la base se aplica en el congelamiento del 9-12.]
 
 ### Iteración 8 · Cédula: RUT, número oculto y vigencia (20-11-2026)
 
