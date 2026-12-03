@@ -15,3 +15,83 @@
 | ID | Fecha | Caso | Descripción | Severidad | Responsable | Estado |
 |---|---|---|---|---|---|---|
 | D-01 | 2026-11-15 | TC-04 | El perfil público del maestro (`/maestros/:id`) no muestra su nombre («Maestro verificado») ni su oficio («Oficio no disponible»), no tiene botón «Contactar» y la pestaña no tiene título propio. En la búsqueda el nombre y el oficio sí aparecen | Mayor | Gabriel | **Corregido** (16-11): el perfil leía el nombre y el oficio como lista, pero Supabase los devuelve como objeto (`src/lib/maestros/perfilPublico.ts`, con 3 pruebas). Se agregó «Contactar» con la misma regla que la lista y el título «Perfil del maestro». Verificado en local contra la base de producción; falta verificarlo en Vercel tras el PR de `premain` a `main` |
+
+## E4 · Pruebas extremo a extremo automatizadas (02-12-2026)
+
+Responsable: Hugo.
+Issue: #82.
+
+### Condiciones de ejecución
+
+- Rama: `hugo/pruebas-e2e`.
+- Commit base integrado: `569734b`, con cambios E2E posteriores pendientes de commit al momento de la medición.
+- Entorno: Linux, Chromium y Playwright 1.65.1.
+- Backend: Supabase local mediante Docker y CLI 3.4.0.
+- Datos: cuentas ficticias de `supabase/seed.sql` y clientes generados durante las pruebas.
+- Ejecución secuencial con un worker y sin reintentos automáticos.
+- Sin conexiones a producción ni simulación de respuestas del backend.
+
+### Resultados
+
+| ID | Caso asociado | Archivo | Resultado obtenido | Tiempo | Veredicto |
+|---|---|---|---|---|---|
+| E2E-00 | Comprobación inicial | `smoke.spec.ts` | La aplicación inicia y renderiza su contenido | 1,0 s | Aprobado |
+| E2E-01 | TC-01 (cliente) | `registro-cliente.spec.ts` | Registro, inicio de sesión, comprobación del rol y cierre de sesión correctos | 4,0 s | Aprobado |
+| E2E-02 | TC-03 | `busqueda.spec.ts` | Dos maestros verificados de gasfitería en Hualpén, ordenados por distancia; filtros conservados al recargar | 3,2 s | Aprobado |
+| E2E-03 | TC-04 y TC-05 | `contacto-solicitud-resena.spec.ts` | Contacto, mensaje recibido por Realtime, solicitud, aceptación, servicio realizado y publicación de reseña persistente | 8,1 s | Aprobado |
+| E2E-04 | TC-03, RNF-7 y RNF-8 (parcial) | `movil.spec.ts` | Búsqueda a 375 px, alternancia entre lista y mapa y ausencia de desbordamiento horizontal | 1,9 s | Aprobado |
+
+Resultado global: **5 de 5 pruebas aprobadas**, con una duración total de 20,6 segundos.
+
+Las cuatro pruebas obligatorias del issue #82 están implementadas. E2E-00 es una comprobación adicional de inicio de la aplicación.
+
+### Estabilidad
+
+| Prueba | Modo | Repeticiones | Aprobadas | Duración total |
+|---|---|---:|---:|---:|
+| E2E-02 | Headless | 10 | 10 | 35,6 s |
+| E2E-02 | Headed | 10 | 10 | 47,2 s |
+| E2E-03 | Headless | 5 | 5 | 41,1 s |
+| E2E-03 | Headed | 1 | 1 | 13,7 s |
+| E2E-04 | Headless | 1 | 1 | 4,5 s |
+| E2E-04 | Headed | 1 | 1 | 4,4 s |
+
+Las repeticiones de búsqueda y las ejecuciones individuales de móvil corresponden a la versión anterior a la integración del PR #127. La suite completa se volvió a ejecutar satisfactoriamente después de incorporar los cambios de Gabriel.
+
+### Incidencias durante la automatización
+
+| ID | Caso | Descripción | Estado |
+|---|---|---|---|
+| OBS-E2E-01 | E2E-02 | En una ejecución headed inicial se perdió el filtro de oficio al seleccionar consecutivamente oficio y comuna | Se añadieron esperas explícitas para comprobar la actualización de los filtros. Las 20 repeticiones posteriores pasaron. No se confirmó un defecto de la aplicación ni se modificó su código |
+
+### Limitaciones
+
+- El registro automatizado cubre al cliente, no el registro completo de maestro ni la aprobación administrativa.
+- La confirmación de correo está desactivada en el entorno local.
+- La búsqueda comprueba los resultados esperados de la semilla; no sustituye las pruebas de seguridad de la API.
+- Se comprueba la recepción de mensajes por Realtime, pero las transiciones de solicitudes se verifican mediante recarga de la conversación.
+- La reseña se comprueba mediante su publicación y persistencia, no mediante su visualización en el perfil público.
+- La prueba móvil utiliza emulación de Chromium, no un dispositivo físico.
+- Las pruebas de abuso TA-01 a TA-12 corresponden al issue #83 y se documentarán por separado.
+- La integración en GitHub Actions está implementada, pendiente de ejecución remota y revisión.
+### Verificación final desde una base limpia
+
+El 02-12-2026 se ejecutó `npx supabase@3.4.0 db reset --local`,
+aplicando correctamente las 19 migraciones y cargando la semilla.
+
+Posteriormente se ejecutó la suite completa de Playwright:
+
+- E2E-00: aprobado (1,0 s).
+- E2E-01: aprobado (3,5 s).
+- E2E-02: aprobado (2,8 s).
+- E2E-03: aprobado (7,8 s).
+- E2E-04: aprobado (2,2 s).
+
+Resultado: 5 de 5 pruebas aprobadas en 19,4 segundos.
+
+También se ejecutaron satisfactoriamente lint, typecheck,
+las 200 pruebas unitarias con cobertura y la compilación.
+
+Se confirma que las pruebas E2E pueden ejecutarse desde
+una base local recién inicializada, sin depender de datos
+generados por ejecuciones anteriores.

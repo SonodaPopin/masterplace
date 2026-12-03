@@ -46,3 +46,62 @@ e ingreso. Servidor local (`npm run dev`) contra el Supabase del proyecto, rama 
   ubicación.
 - No se probó con un lector de pantalla real (NVDA o VoiceOver).
 
+## E4 · Actualización de mediciones (02-12-2026)
+
+Responsable: Hugo.
+Rama: `hugo/pruebas-e2e`.
+Commit base: `569734b`, con cambios E2E posteriores pendientes de commit.
+
+| RNF | Objetivo | Prueba | Método y condiciones | Valor obtenido | Veredicto |
+|---|---|---|---|---|---|
+| RNF-5 Mantenibilidad | Cobertura ≥ 70 % en módulos críticos; TypeScript sin errores | TNF-05 | Vitest con v8 sobre `src/lib`, lint y typecheck | 200 pruebas aprobadas en 19 archivos; cobertura global de líneas 79,01 %; lint y TypeScript sin errores | Cumple para los módulos críticos identificados en E3 y los umbrales globales configurados |
+| RNF-6 Capacidad | 50 concurrentes sin caída ni pérdida de mensajes | TNF-02 / E2E-03 | Dos sesiones independientes de Playwright contra Supabase local | Mensaje enviado, confirmado y recibido por Realtime; sin duplicación observada en el receptor | Evidencia funcional adicional. Sigue pendiente la medición de mensajes bajo carga de 50 usuarios |
+| RNF-7 Accesibilidad | Teclado, foco, etiquetas, contraste y alternativa de lista al mapa | E2E-04 | Chromium con viewport de 375 × 812 px | Alternancia entre lista y mapa correcta; resultados conservados | Parcial: no sustituye la revisión completa de accesibilidad |
+| RNF-8 Compatibilidad | Navegadores Chrome, Firefox y Edge; adaptación desde 360 px | E2E-04 | Emulación móvil de Chromium a 375 × 812 px | Búsqueda funcional y sin desbordamiento horizontal | Parcial: falta comprobar 360 px y los demás navegadores |
+
+### TNF-05 · Cobertura global
+
+| Métrica | Umbral configurado | Valor obtenido | Veredicto |
+|---|---:|---:|---|
+| Sentencias | 70 % | 79,15 % | Cumple |
+| Ramas | 70 % | 77,15 % | Cumple |
+| Funciones | 65 % | 76,41 % | Cumple |
+| Líneas | 70 % | 79,01 % | Cumple |
+
+### Cobertura de módulos críticos
+
+| Archivo | Cobertura de líneas | Veredicto respecto al 70 % |
+|---|---:|---|
+| `geo/haversine.ts` | 100 % | Cumple |
+| `reputacion/promedioBayesiano.ts` | 71,42 % | Cumple |
+| `maestros/validacion.ts` | 97,43 % | Cumple |
+| `auth/validacion.ts` | 97,36 % | Cumple |
+| `moderacion/moderacion.ts` | 100 % | Cumple |
+| `busqueda/resultados.ts` | 100 % | Cumple |
+| `rut/rut.ts` | 100 % | Cumple |
+| `maestros/rutMaestro.ts` | 100 % | Cumple |
+| `solicitudes/reglas.ts` | 100 % | Cumple |
+| `solicitudes/presentacion.ts` | 100 % | Cumple |
+
+Se conservan los módulos críticos identificados en E3 y se añaden los archivos de validación de RUT y reglas de solicitudes incorporados en E4.
+
+### Verificaciones técnicas adicionales
+
+| Comando | Resultado |
+|---|---|
+| `npm run lint` | Sin errores |
+| `npm run typecheck` | Sin errores |
+| `npm run test:coverage` | 200 de 200 pruebas aprobadas |
+| `npm run build` | Compilación correcta |
+| `npm run e2e` | 5 de 5 pruebas aprobadas |
+| `npm audit` | 1 vulnerabilidad crítica en `cross-spawn@7.0.6` |
+
+### Interpretación y limitaciones
+
+- La cobertura global corresponde a las pruebas unitarias de Vitest sobre `src/lib`. No incluye cobertura adicional de Playwright.
+- Existen archivos sin cobertura unitaria, especialmente los relacionados con Supabase y el contexto de autenticación.
+- Las pruebas E2E complementan las unitarias al comprobar flujos completos con navegador y backend real.
+- No se realizó una nueva medición de carga TNF-02. Se mantienen los resultados y limitaciones de E3.
+- La compilación presenta una advertencia por un archivo JavaScript de 632,27 kB, superior al umbral de 500 kB de Vite.
+- `npm audit` detectó una vulnerabilidad crítica de inyección de comandos en Windows en `cross-spawn`, dependencia transitiva de desarrollo de ESLint. La actualización propuesta es 7.1.2. Su corrección queda pendiente de coordinación con el equipo.
+- La ejecución de las pruebas E2E en GitHub Actions está pendiente de validación remota.
