@@ -59,7 +59,7 @@ En `supabase/README.md`, agrega la tabla «Migraciones aplicadas en producción�
 comprobación hecha. Complétala con las que ya están aplicadas (hasta `20261114190000`).
 
 - Las **aditivas** las aplicas el mismo día que se fusionan en `premain` (las de Ignacio, Pedro, Diego y la tuya).
-- Las **de cambio** (la de Ignacio del martes 24) solo el **viernes 27**.
+- Las **de cambio** (la de Ignacio del martes 24) solo el día del congelamiento (**miércoles 9-12**).
 
 Commit: `docs(supabase): registro de migraciones aplicadas`.
 
@@ -74,7 +74,7 @@ Commit: `docs(supabase): registro de migraciones aplicadas`.
 
 Commit: `ci: dependabot y umbral de cobertura`.
 
-### 5. Congelamiento · **viernes 27**
+### 5. Congelamiento · **miércoles 9-12**
 
 1. Aplica la migración de cambio de Ignacio (`20261124000000_resena_exige_solicitud.sql`) y anótala.
 2. PR `premain → main`; comprueba que Vercel publica la versión nueva.
