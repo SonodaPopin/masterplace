@@ -46,3 +46,7 @@ e ingreso. Servidor local (`npm run dev`) contra el Supabase del proyecto, rama 
   ubicación.
 - No se probó con un lector de pantalla real (NVDA o VoiceOver).
 
+## Medición SQL `buscar_maestros` con Laplace (`03-12-2026`)
+
+- **Consulta:** `EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM public.buscar_maestros(null, 8101, -36.8269, -73.0498, 'reputacion');` sobre base local de Supabase con seed de reseñas (`9` filas devueltas).
+- **Resultado:** `actual time=0.992..0.992 rows=9 loops=1`, `Planning Time: 0.051 ms`, `Execution Time: 1.003 ms`, `Buffers: shared hit=117`.

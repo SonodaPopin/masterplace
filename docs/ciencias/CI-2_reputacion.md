@@ -63,4 +63,10 @@ Al utilizar un prior fijo de $C = 3$ con peso $m = 5$, un maestro nuevo con una 
 
 ## viii. Efecto verificado
 
-Por completar con el ordenamiento observado sobre los datos reales de producción tras aplicar la migración en Supabase (tarea 4).
+Al comparar `p_orden = 'distancia'` frente a `p_orden = 'reputacion'` sobre el conjunto con reseñas (`9` maestros):
+
+- **Maestros que cambiaron de posición:** `9` de `9` cambiaron de posición (`0` mantuvieron el mismo puesto).
+- **Por qué ocurrió este cambio:**
+  - Los `5` maestros con reseñas válidas quedan en los primeros `5` lugares ordenados por puntaje de Laplace descendente: **Carlos Rojas Sepúlveda** pasa de la posición `5` a la `1` (`+4`, `5,69 km`, `12` reseñas, promedio `4,75`, Laplace `4,2353`); **Héctor Contreras Fuentes** sube de `3` a `2` (`+1`, `1,03 km`, `6` reseñas, promedio `4,50`, Laplace `3,8182`) por encima de **Juan González Silva**, que baja de `2` a `3` (`-1`, `0,87 km`, `5` reseñas, promedio `4,60`, Laplace `3,8000`).
+  - **Sergio Silva Hernández** (`10,57 km`, `3` reseñas, promedio `4,00`, Laplace `3,3750`) sube de `8` a `4` (`+4`) y **Luis Muñoz Martínez** (`11,10 km`, `1` reseña de `5,00`, Laplace `3,3333`) sube de `9` a `5` (`+4`), superando a maestros más cercanos pero sin reseñas.
+  - Los `4` maestros sin reseñas (**Víctor López Valenzuela** de `1` a `6`, **Raúl Martínez Torres** de `4` a `7`, **Patricio Morales Flores** de `6` a `8` y **Claudio Fuentes Castillo** de `7` a `9`) pasan al final del ranking conservando entre sí el orden por distancia ascendente (`0,81 km`, `4,67 km`, `5,72 km` y `10,02 km`).
