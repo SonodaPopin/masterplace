@@ -147,7 +147,7 @@ que expuso en E3, para llegar a las preguntas de E5 sabiendo lo que construyó.
 |---|---|
 | **vie 20 – dom 22** | Reglas del repo, tablero, contratos fusionados en `premain` (§4: solicitud de servicio, RUT y vigencia, validación de RUT, búsqueda con reputación; denuncias el lunes 23), CI-2 reescrita |
 | **lun 23 – jue 26** | Desarrollo en paralelo contra los contratos. El informe se redacta desde el lunes |
-| **vie 27** | **Congelar el código**: `premain → main`, migraciones en producción, credenciales rotadas |
+| **vie 27** | **Congelar el código**: `premain → main`, migraciones en producción, credenciales rotadas. *Se movió al mié 9-12* |
 | **sáb 28** | Segunda validación con usuarios, sobre todo maestros registrándose |
 | **dom 29** | Análisis de la validación, iteraciones con efecto verificado, informe completo y primer ensayo cronometrado de 15 min |
 | **lun 30** | **Informe listo para entregar.** Segundo ensayo. Demo preparada (datos, sesiones, plan B, video) |
