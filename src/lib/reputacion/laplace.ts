@@ -37,20 +37,29 @@ export function puntajeLaplace(
 }
 
 /**
- * Formatea el promedio de estrellas y la cantidad de reseñas para UI:
- * ejemplo: "★ 4,6 · 12 reseñas" o "★ 5,0 · 1 reseña".
+ * Partes del promedio para armar la interfaz con estrellas dibujadas y texto para el lector de pantalla:
+ * { promedio: "4,6", cantidad: "12 reseñas" }. Devuelve null si no hay reseñas.
  */
-export function formatearPromedio(r: number | null, n: number): string {
+export function partesPromedio(r: number | null, n: number): { promedio: string; cantidad: string } | null {
   if (!Number.isInteger(n) || n < 0) {
     throw new Error('La cantidad de reseñas n debe ser un entero no negativo')
   }
 
   if (n === 0 || r === null || !Number.isFinite(r)) {
-    return 'Sin reseñas'
+    return null
   }
 
-  const promedioFormateado = r.toFixed(1).replace('.', ',')
-  const etiquetaResenas = n === 1 ? '1 reseña' : `${n} reseñas`
+  return {
+    promedio: r.toFixed(1).replace('.', ','),
+    cantidad: n === 1 ? '1 reseña' : `${n} reseñas`,
+  }
+}
 
-  return `★ ${promedioFormateado} · ${etiquetaResenas}`
+/**
+ * Formatea el promedio de estrellas y la cantidad de reseñas para UI:
+ * ejemplo: "★ 4,6 · 12 reseñas" o "★ 5,0 · 1 reseña".
+ */
+export function formatearPromedio(r: number | null, n: number): string {
+  const partes = partesPromedio(r, n)
+  return partes ? `★ ${partes.promedio} · ${partes.cantidad}` : 'Sin reseñas'
 }

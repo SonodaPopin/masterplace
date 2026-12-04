@@ -132,7 +132,9 @@ export default function MapaResultados({ resultados, punto, resaltadoId, enfoque
 
       {resultados.map((r, i) => (
         <Marker
-          key={r.id}
+          // react-leaflet no actualiza title ni alt de un marcador montado: al cambiar el orden (#65) se recrea para
+          // que el número que lee el lector de pantalla coincida con el de la lista.
+          key={`${i}-${r.id}`}
           position={[r.punto.lat, r.punto.lng]}
           icon={iconoResultado(i + 1, r.id === resaltadoId)}
           title={`${i + 1}. ${r.nombre ?? 'Maestro verificado'}, a ${formatearDistancia(r.distanciaKm)}`}

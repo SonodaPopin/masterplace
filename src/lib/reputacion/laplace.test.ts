@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { formatearPromedio, puntajeLaplace } from './laplace'
+import { formatearPromedio, partesPromedio, puntajeLaplace } from './laplace'
+
+describe('partesPromedio (#65)', () => {
+  it('separa el promedio con coma decimal y la cantidad en singular o plural', () => {
+    expect(partesPromedio(4.75, 12)).toEqual({ promedio: '4,8', cantidad: '12 reseñas' })
+    expect(partesPromedio(5, 1)).toEqual({ promedio: '5,0', cantidad: '1 reseña' })
+  })
+
+  it('devuelve null sin reseñas o sin promedio', () => {
+    expect(partesPromedio(null, 0)).toBeNull()
+    expect(partesPromedio(null, 3)).toBeNull()
+    expect(partesPromedio(4, 0)).toBeNull()
+  })
+
+  it('rechaza una cantidad inválida', () => {
+    expect(() => partesPromedio(4, -1)).toThrow()
+    expect(() => partesPromedio(4, 1.5)).toThrow()
+  })
+})
 
 describe('laplace (CI-2)', () => {
   it('devuelve null para puntajeLaplace cuando n = 0', () => {

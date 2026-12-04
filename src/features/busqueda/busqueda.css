@@ -34,7 +34,7 @@
 }
 
 .filtros {
-  display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 12px;
+  display: grid; grid-template-columns: 1fr 1fr 1fr auto; align-items: end; gap: 12px;
   padding: 16px; border-radius: var(--radio); background: var(--color-superficie); color: var(--color-texto);
   box-shadow: var(--sombra);
 }
@@ -125,6 +125,12 @@
 .resultado-identidad { flex: 1; min-width: 0; }
 .resultado-nombre { margin: 0; font-size: 1.05rem; }
 .resultado-oficio { margin: 2px 0 0; font-size: 0.9rem; color: var(--color-texto-suave); }
+.resultado-reputacion {
+  display: flex; align-items: center; gap: 4px; margin: 4px 0 0; font-size: 0.9rem; color: var(--color-texto-suave);
+}
+.resultado-reputacion strong { color: var(--color-texto); }
+.resultado-reputacion .estrellas-una:not(:first-child) { display: none; }
+.resultado-sin-resenas { font-style: italic; }
 .resultado-distancia {
   display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 4px 10px; border-radius: 999px;
   background: var(--color-fondo); border: 1px solid var(--color-borde);
