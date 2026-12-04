@@ -1,8 +1,10 @@
 
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import Estrellas from '../../components/Estrellas'
 import Icono from '../../components/Icono'
 import SellosConfianza from '../../components/SellosConfianza'
+import { partesPromedio } from '../../lib/reputacion/laplace'
 import { sellosDeMaestro } from '../../lib/maestros/sellos'
 import { useSesion } from '../../lib/auth/contexto'
 import { crearOReutilizarContacto } from '../contacto/servicioContactos.ts'
@@ -111,12 +113,13 @@ export default function ListaResultados({
                           r.aniosExperiencia === 1 ? 'año' : 'años'
                         } de experiencia`}
                     </p>
+                    <ReputacionResultado promedio={r.promedioResenas} cantidad={r.cantidadResenas} />
                   </div>
 
                   <span className="resultado-distancia">
                     <Icono nombre="ubicacion" tamano={14} />
                     <span>
-                      <span className="solo-lector">A </span>
+                      <span className="solo-lector">Distancia: </span>
                       {formatearDistancia(r.distanciaKm)}
                     </span>
                   </span>
@@ -166,5 +169,21 @@ export default function ListaResultados({
         })}
       </ol>
     </>
+  )
+}
+
+// «★ 4,6 · 12 reseñas» o «Sin reseñas todavía», como en el perfil. Se muestra el promedio real; el puntaje de Laplace
+// solo ordena (CI-2) y nunca se muestra.
+function ReputacionResultado({ promedio, cantidad }: { promedio: number | null; cantidad: number }) {
+  const partes = partesPromedio(promedio, cantidad)
+  if (!partes) return <p className="resultado-reputacion resultado-sin-resenas">Sin reseñas todavía</p>
+  return (
+    <p className="resultado-reputacion">
+      <Estrellas valor={1} tamano={14} />
+      <span>
+        <strong>{partes.promedio}</strong>
+        <span className="solo-lector"> de 5 estrellas</span> · {partes.cantidad}
+      </span>
+    </p>
   )
 }

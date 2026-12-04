@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nombreDeRelacion } from './perfilPublico'
+import { nombreDeRelacion, nombrePublico } from './perfilPublico'
 
 describe('nombreDeRelacion (D-01)', () => {
   it('lee la relación como objeto, que es lo que devuelve Supabase', () => {
@@ -15,5 +15,22 @@ describe('nombreDeRelacion (D-01)', () => {
     expect(nombreDeRelacion(undefined)).toBeNull()
     expect(nombreDeRelacion([])).toBeNull()
     expect(nombreDeRelacion({ nombre: '  ' })).toBeNull()
+  })
+})
+
+describe('nombrePublico (#65)', () => {
+  it('devuelve el nombre sin espacios sobrantes', () => {
+    expect(nombrePublico('  Carlos Rojas Sepúlveda ')).toBe('Carlos Rojas Sepúlveda')
+  })
+
+  it('no muestra un correo escrito como nombre', () => {
+    expect(nombrePublico('p1@prueba')).toBeNull()
+    expect(nombrePublico('maestro01@masterplace.test')).toBeNull()
+  })
+
+  it('devuelve null si no hay nombre', () => {
+    expect(nombrePublico(null)).toBeNull()
+    expect(nombrePublico(undefined)).toBeNull()
+    expect(nombrePublico('   ')).toBeNull()
   })
 })

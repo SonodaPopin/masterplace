@@ -5,7 +5,7 @@ import Icono from '../../components/Icono'
 import SellosConfianza from '../../components/SellosConfianza'
 import { useSesion } from '../../lib/auth/contexto'
 import { iniciales } from '../../lib/busqueda/resultados'
-import { nombreDeRelacion, type Relacion } from '../../lib/maestros/perfilPublico'
+import { nombreDeRelacion, nombrePublico, type Relacion } from '../../lib/maestros/perfilPublico'
 import { sellosDeMaestro } from '../../lib/maestros/sellos'
 import {
   distribucionEstrellas,
@@ -148,7 +148,7 @@ export default function PerfilMaestro() {
     return <p>Falta configurar la conexión con Supabase.</p>
   }
 
-  const nombre = maestro && (nombreDeRelacion(maestro.perfiles) ?? 'Maestro verificado')
+  const nombre = maestro && (nombrePublico(nombreDeRelacion(maestro.perfiles)) ?? 'Maestro verificado')
   const comunas = nombresDeComunas((maestro?.coberturas ?? []).map((c) => c.comuna_id))
 
   return (

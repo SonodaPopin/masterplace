@@ -1,4 +1,5 @@
 import { supabase } from '../supabase'
+import { nombrePublico } from '../maestros/perfilPublico'
 import { puntajeLaplace } from '../reputacion/laplace'
 import {
   aResultados,
@@ -41,7 +42,7 @@ type FilaEstadisticaResena = {
 function desdeFuncion(f: FilaFuncion): ResultadoBusqueda {
   return {
     id: f.id,
-    nombre: f.nombre,
+    nombre: nombrePublico(f.nombre),
     oficio: f.oficio,
     descripcion: f.descripcion,
     aniosExperiencia: f.anios_experiencia,
