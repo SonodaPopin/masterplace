@@ -45,7 +45,7 @@ npx supabase@latest db push
 
 ## Migraciones aplicadas en producción
 
-Agrega una fila cada vez que apliques una migración en producción. Las aditivas se aplican el mismo día que se fusionan en `premain`; las de cambio, solo el viernes de congelamiento.
+Agrega una fila cada vez que apliques una migración en producción. Las aditivas se aplican el mismo día que se fusionan en `premain`; las de cambio, solo el día del congelamiento (miércoles 9-12).
 
 | Archivo | Fusión en premain | Quién la aplicó | Comprobación hecha |
 |---|---|---|---|
@@ -66,6 +66,8 @@ Agrega una fila cada vez que apliques una migración en producción. Las aditiva
 | `20261123000000_denuncias.sql` | 2026-11-22 | Joaquín | Aparece en `supabase_migrations.schema_migrations` (revisado el 2026-11-26) |
 | `20261123010000_rut.sql` | 2026-11-23 | Joaquín | Aparece en `supabase_migrations.schema_migrations` (revisado el 2026-11-26) |
 | `20261123020000_vigencia_identidad.sql` | 2026-11-23 | Joaquín | Aparece en `supabase_migrations.schema_migrations` (revisado el 2026-11-26) |
+| `20261125000000_buscar_maestros_reputacion.sql` | 2026-11-27 | Joaquín (aplicada el 2026-12-02) | Aparece en `schema_migrations`; solo queda `buscar_maestros` de 5 parámetros (con `p_orden`); `anon` puede ejecutarla |
+| `20261201000000_estadisticas_resenas_verificados.sql` | 2026-12-02 | Joaquín (aplicada el 2026-12-02, después de la del 25-11) | Aparece en `schema_migrations`; `estadisticas_resenas()` filtra verificada y vigente; 0 filas de maestros no visibles |
 
 La fecha registrada es la de fusión en `premain`, porque producción no guarda la fecha de aplicación.
 
