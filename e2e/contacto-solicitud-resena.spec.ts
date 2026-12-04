@@ -206,8 +206,7 @@ test('Un cliente puede contactar, solicitar un servicio y publicar una reseña',
 
       await expect(solicitud).toHaveClass(/solicitud-realizada/)
     })
-
-    await test.step('Publicar una reseña como cliente', async () => {
+        await test.step('Publicar una reseña como cliente', async () => {
       await cliente.reload()
 
       const solicitud = cliente.locator('article.solicitud').filter({
@@ -224,13 +223,21 @@ test('Un cliente puede contactar, solicitar un servicio y publicar una reseña',
       await expect(cliente).toHaveURL(/\/resena\?solicitud=/)
 
       await expect(cliente.getByRole('heading', {
-        name: 'Nueva reseña',
+        name: 'Evalúa a Cristián Navarro Ortiz',
+        exact: true,
       })).toBeVisible()
 
-      await cliente.getByRole('radio', {
-        name: '5 estrellas',
+      await expect(cliente.getByText(descripcion, {
         exact: true,
-      }).check()
+      })).toBeVisible()
+
+      const calificacion = cliente.getByRole('radio', {
+        name: '5 estrellas: Excelente',
+        exact: true,
+      })
+
+      await calificacion.check()
+      await expect(calificacion).toBeChecked()
 
       await cliente.locator('#resena-comentario').fill(comentario)
 
@@ -240,7 +247,12 @@ test('Un cliente puede contactar, solicitar un servicio y publicar una reseña',
       }).click()
 
       await expect(cliente.getByRole('heading', {
-        name: '¡Reseña publicada!',
+        name: '¡Gracias! Publicamos tu reseña',
+        exact: true,
+      })).toBeVisible()
+
+      await expect(cliente.getByText(comentario, {
+        exact: true,
       })).toBeVisible()
     })
 

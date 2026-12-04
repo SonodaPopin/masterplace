@@ -119,3 +119,31 @@ Complementa la prueba de carga TNF-02, no la reemplaza: mide a **una persona bus
 - **Ordenar por reputación no agrega tiempo medible:** la función calcula las estadísticas de reseñas en los dos órdenes (48,2 frente a 48,8 ms en producción).
 - **La mayor parte del tiempo de respuesta es red y API:** unos 250 ms de respuesta frente a unos 50 ms dentro de la base. La base de producción lee más datos que la local (1803 frente a 117 bloques), porque tiene más maestros, coberturas y reseñas.
 - **Veredicto:** con una persona, el p95 (494 ms) queda muy bajo los 3 s de RNF-2. El veredicto con 50 usuarios concurrentes sigue siendo el de TNF-02 (15-11, función anterior); no se repitió la carga para no exigir la base de producción antes de la demo. Estos tiempos no son comparables con los de TNF-02: otro momento, otra red y sin concurrencia.
+
+## E4 · Actualización de cobertura y regresión (04-12-2026)
+
+Validación realizada después de incorporar `premain` hasta el commit `88e75c2`.
+
+| Indicador | Medición 02-12-2026 | Medición 04-12-2026 |
+|---|---:|---:|
+| Pruebas unitarias aprobadas | 200 | 234 |
+| Archivos de pruebas | 19 | 22 |
+| Cobertura de sentencias | 79,15 % | 82,90 % |
+| Cobertura de ramas | 77,15 % | 80,47 % |
+| Cobertura de funciones | 76,41 % | 83,58 % |
+| Cobertura de líneas | 79,01 % | 82,51 % |
+| Pruebas E2E aprobadas | 5/5 | 5/5 |
+
+**RNF-5:** se mantienen superados los umbrales de cobertura configurados. Lint, typecheck y compilación de producción finalizan correctamente.
+
+Las pruebas de regresión E2E confirman la compatibilidad de los flujos evaluados con las 21 migraciones actuales y los cambios de interfaz incorporados.
+
+Se mantienen las limitaciones de las mediciones anteriores:
+
+- RNF-6: pendiente comprobar la persistencia de mensajes bajo carga concurrente.
+- RNF-7: las pruebas E2E no constituyen una evaluación completa de accesibilidad.
+- RNF-8: la prueba móvil utiliza emulación de Chromium a 375 px.
+- Persiste la advertencia de Vite por el tamaño del bundle principal (643,56 kB).
+- Persiste la vulnerabilidad crítica de una dependencia de desarrollo detectada mediante npm.
+
+Esta medición es intermedia y deberá actualizarse tras integrar los PR pendientes.

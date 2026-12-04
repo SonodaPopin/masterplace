@@ -95,3 +95,39 @@ las 200 pruebas unitarias con cobertura y la compilación.
 Se confirma que las pruebas E2E pueden ejecutarse desde
 una base local recién inicializada, sin depender de datos
 generados por ejecuciones anteriores.
+
+## E4 · Validación tras integración de premain (04-12-2026)
+
+Se incorporaron los cambios de `origin/premain` hasta el commit `88e75c2` mediante el merge `908b93b` en la rama `hugo/pruebas-e2e`.
+
+### Preparación del entorno
+
+- Instalación de dependencias mediante `npm ci`.
+- Reinicio de Supabase local con `db reset --local`.
+- Aplicación correcta de las 21 migraciones y carga de `seed.sql`.
+- Sin conexiones a la base de datos de producción durante las pruebas E2E.
+
+### Adaptación de las pruebas E2E
+
+La ejecución inicial obtuvo 4 pruebas aprobadas y 1 fallida. El fallo correspondía a selectores desactualizados del formulario de reseñas tras la incorporación del PR #133.
+
+Se actualizaron los selectores del encabezado, la calificación y la confirmación de publicación. Además, se incorporaron comprobaciones del maestro evaluado, la descripción del servicio, la calificación seleccionada y el comentario publicado.
+
+### Resultados posteriores a la adaptación
+
+| Prueba | Resultado | Tiempo |
+|---|---|---:|
+| Búsqueda de maestros | Aprobada | 2,4 s |
+| Contacto, solicitud y reseña | Aprobada | 5,7 s |
+| Navegación móvil | Aprobada | 1,3 s |
+| Registro e inicio de sesión | Aprobada | 2,5 s |
+| Inicio de la aplicación | Aprobada | 0,646 s |
+
+- Suite completa: 5/5 pruebas aprobadas en 13,9 s.
+- Flujo de contacto, solicitud y reseña: 5/5 repeticiones aprobadas en 30,4 s.
+- Pruebas unitarias: 234/234 aprobadas en 22 archivos.
+- Lint, typecheck y build: correctos.
+
+No se identificaron defectos funcionales en los flujos evaluados. El fallo inicial se resolvió modificando exclusivamente el código de pruebas.
+
+Queda pendiente repetir las validaciones tras la incorporación de los PR de denuncias y protección del número de documento de la cédula, así como validar la ejecución remota del job E2E en GitHub Actions.
