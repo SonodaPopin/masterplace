@@ -1,4 +1,6 @@
 import { supabase } from '../supabase'
+import { nombrePublico } from '../maestros/perfilPublico'
+import { puntajeLaplace } from '../reputacion/laplace'
 import {
   aResultados,
   ordenarPorReputacion,
@@ -37,15 +39,10 @@ type FilaEstadisticaResena = {
   promedio: number | null
 }
 
-function calcularLaplace(cantidad: number, promedio: number | null): number | null {
-  if (cantidad <= 0 || promedio === null) return null
-  return (cantidad * promedio + 15) / (cantidad + 5)
-}
-
 function desdeFuncion(f: FilaFuncion): ResultadoBusqueda {
   return {
     id: f.id,
-    nombre: f.nombre,
+    nombre: nombrePublico(f.nombre),
     oficio: f.oficio,
     descripcion: f.descripcion,
     aniosExperiencia: f.anios_experiencia,
@@ -94,12 +91,14 @@ export async function buscarMaestros(filtros: FiltrosBusqueda): Promise<Respuest
     .eq('coberturas.comuna_id', filtros.comunaId)
   if (filtros.oficioId != null) consulta = consulta.eq('oficio_id', filtros.oficioId)
 
-  const { data, error } = await consulta
+  const [{ data, error }, statsRpc] = await Promise.all([
+    consulta,
+    supabase.rpc('estadisticas_resenas'),
+  ])
   if (error) throw new Error(error.message)
 
   const base = aResultados(data as unknown as FilaMaestro[], filtros.punto)
 
-  const statsRpc = await supabase.rpc('estadisticas_resenas')
   if (!statsRpc.error && Array.isArray(statsRpc.data)) {
     const porMaestro = new Map<string, FilaEstadisticaResena>()
     for (const fila of statsRpc.data as FilaEstadisticaResena[]) {
@@ -112,7 +111,7 @@ export async function buscarMaestros(filtros: FiltrosBusqueda): Promise<Respuest
       const promedio = stat && stat.promedio !== null ? Number(stat.promedio) : null
       item.cantidadResenas = cantidad
       item.promedioResenas = promedio
-      item.puntajeLaplace = calcularLaplace(cantidad, promedio)
+      item.puntajeLaplace = promedio !== null ? puntajeLaplace(cantidad, promedio) : null
     }
   }
 

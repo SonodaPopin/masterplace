@@ -1,4 +1,5 @@
 import { haversineKm, type Punto } from '../geo/haversine'
+import { nombrePublico } from '../maestros/perfilPublico'
 
 export type OrdenBusqueda = 'distancia' | 'reputacion'
 
@@ -69,7 +70,7 @@ export function aResultados(filas: FilaMaestro[], desde: Punto): ResultadoBusque
     if (!punto) continue
     resultados.push({
       id: f.id,
-      nombre: f.perfiles?.nombre ?? null,
+      nombre: nombrePublico(f.perfiles?.nombre),
       oficio: f.oficios?.nombre ?? 'Oficio',
       descripcion: f.descripcion,
       aniosExperiencia: f.anios_experiencia,

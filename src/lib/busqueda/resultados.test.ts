@@ -82,6 +82,14 @@ describe('aResultados', () => {
     expect(r).toHaveLength(1)
     expect(r[0].nombre).toBeNull()
   })
+
+  it('no muestra un correo escrito como nombre ni un nombre en blanco (#65)', () => {
+    const r = aResultados(
+      [fila('a', EWKB_CONCEPCION, 'p1@prueba'), fila('b', EWKB_CHIGUAYANTE, '   ')],
+      desdeConcepcion,
+    )
+    expect(r.map((x) => x.nombre)).toEqual([null, null])
+  })
 })
 
 describe('ordenarPorReputacion', () => {

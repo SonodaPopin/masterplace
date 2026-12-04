@@ -1,0 +1,9 @@
+/* Comentario de una reseña ya publicada: perfil y confirmación (#60) */
+.resena-etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.resena-etiquetas > li {
+  padding: 3px 10px; border: 1px solid var(--color-borde); border-radius: var(--radio-chico);
+  background: var(--color-fondo); font-size: 0.87rem; font-weight: 600;
+}
+.resena-publicada .resena-etiquetas { justify-content: center; }
+.resena-publicada .resena-etiquetas > li { background: var(--color-superficie); }
+.resena-texto { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
