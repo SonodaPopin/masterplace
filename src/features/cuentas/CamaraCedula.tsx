@@ -40,9 +40,16 @@ const idDe = (flujo: MediaStream) => flujo.getVideoTracks()[0]?.getSettings().de
  */
 async function abrirPrincipal(): Promise<{ flujo: MediaStream; traseras: MediaDeviceInfo[] }> {
   const primero = await navigator.mediaDevices.getUserMedia(restricciones())
-  const traseras = (await navigator.mediaDevices.enumerateDevices()).filter(
-    (d) => d.kind === 'videoinput' && d.deviceId && esTrasera(d.label),
-  )
+  let traseras: MediaDeviceInfo[]
+  try {
+    traseras = (await navigator.mediaDevices.enumerateDevices()).filter(
+      (d) => d.kind === 'videoinput' && d.deviceId && esTrasera(d.label),
+    )
+  } catch {
+    // Sin la lista de cámaras se sigue con la que abrió el navegador, que ya está encendida: así no queda una cámara
+    // abierta sin nadie que la apague. Solo se pierde «Cambiar de cámara».
+    return { flujo: primero, traseras: [] }
+  }
   const principal = traseras[camaraPrincipal(traseras.map((d) => d.label))]
   if (!principal || principal.deviceId === idDe(primero)) return { flujo: primero, traseras }
   detener(primero)
@@ -214,10 +221,18 @@ export default function CamaraCedula({ alCapturar, alCerrar }: Props) {
     )
   }
 
+  /** Cancelar o Escape: descarta lo que esté en curso (una foto o un cambio de cámara) antes de avisar al padre. */
+  function cancelar() {
+    vigente.current++
+    cerrar.current()
+  }
+
   async function capturar() {
     const v = video.current
     const zona = zonaDelMarco()
     if (!v || !zona || capturando) return
+    // Si la persona cancela mientras se toma la foto, esta apertura deja de valer y la foto se descarta.
+    const apertura = vigente.current
     setCapturando(true)
     const pista = (v.srcObject as MediaStream | null)?.getVideoTracks()[0]
     // Primero una foto real (mejor enfoque y resolución); si no se puede, el cuadro del video.
@@ -227,9 +242,10 @@ export default function CamaraCedula({ alCapturar, alCerrar }: Props) {
     } catch {
       foto = null
     }
-    if (!foto) {
+    if (!foto && apertura === vigente.current) {
       foto = await recortar(v, zona)
     }
+    if (apertura !== vigente.current) return
     if (!foto) {
       cerrar.current('otro')
       return
@@ -246,7 +262,7 @@ export default function CamaraCedula({ alCapturar, alCerrar }: Props) {
       onCancel={(evento) => {
         // Escape: lo cierra React al quitar el componente, no el navegador.
         evento.preventDefault()
-        cerrar.current()
+        cancelar()
       }}
     >
       <div className="camara-vista">
@@ -266,7 +282,7 @@ export default function CamaraCedula({ alCapturar, alCerrar }: Props) {
       </div>
 
       <div className="camara-acciones">
-        <button type="button" className="boton camara-cancelar" onClick={() => cerrar.current()}>
+        <button type="button" className="boton camara-cancelar" onClick={cancelar}>
           Cancelar
         </button>
         <button
