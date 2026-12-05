@@ -33,7 +33,7 @@ Flujo principal que se debe poder demostrar en vivo:
 4. El cliente contacta al maestro y conversan por chat interno (RF-4, RF-11).
 5. Con el servicio confirmado, el cliente deja una reseña única por contacto (RF-5, CI-2).
 
-Fuera de alcance (Won't): pagos, contratos, app móvil nativa, OCR, seguimiento en tiempo real y expansión nacional.
+Fuera de alcance (Won't): pagos, contratos, app móvil nativa, lectura de datos de la cédula con OCR, seguimiento en tiempo real y expansión nacional.
 
 ## Tecnologías (ALT-2, ver [ADR-001](docs/decisiones/ADR-001-arquitectura-alt2.md))
 

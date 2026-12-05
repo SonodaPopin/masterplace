@@ -35,27 +35,40 @@ export function validarPerfilMaestro(d: DatosPerfilMaestro): ErroresFormulario<D
   return errores
 }
 
-// Mismos límites que el bucket privado «cedulas» (migración de políticas de Ignacio).
-export const TIPOS_CEDULA = ['image/jpeg', 'image/png', 'application/pdf'] as const
+// Tipos que se pueden elegir. Sin PDF: no se puede tapar en el navegador (#63). El bucket «cedulas» todavía lo
+// acepta (migración de políticas de Ignacio); el tamaño máximo es el mismo en los dos lados.
+export const TIPOS_CEDULA = ['image/jpeg', 'image/png'] as const
 export const TAMANO_MAXIMO_CEDULA = 5 * 1024 * 1024
 
 export function validarArchivoCedula(archivo: { size: number; type: string } | null): string | undefined {
-  if (!archivo) return 'Adjunta la imagen o el PDF de la cédula.'
+  if (!archivo) return 'Elige la foto de tu cédula.'
   if (!(TIPOS_CEDULA as readonly string[]).includes(archivo.type))
-    return 'El archivo debe ser una imagen JPG o PNG, o un PDF.'
+    return 'El archivo debe ser una imagen JPG o PNG.'
   if (archivo.size > TAMANO_MAXIMO_CEDULA) return 'El archivo pesa más de 5 MB. Prueba con una foto más liviana.'
   return undefined
 }
 
-export function extensionCedula(tipo: string): 'jpg' | 'png' | 'pdf' {
-  if (tipo === 'image/png') return 'png'
-  if (tipo === 'application/pdf') return 'pdf'
-  return 'jpg'
+/** En qué va la cédula en el formulario. Solo «lista» se puede enviar, y su imagen ya tiene el número tapado. */
+export type EstadoCedula =
+  | { tipo: 'vacia' | 'buscando' | 'sin_tapar' | 'sin_revisar' }
+  | { tipo: 'lista'; imagen: Blob }
+
+const FALTA_EN_CEDULA: Record<Exclude<EstadoCedula['tipo'], 'lista'>, { error: string; campo: string }> = {
+  vacia: { error: 'Elige la foto de tu cédula.', campo: 'cedula' },
+  buscando: { error: 'Espera a que busquemos el número de documento, o tápalo a mano.', campo: 'cedula-a-mano' },
+  sin_tapar: { error: 'Tapa el número de documento antes de enviar.', campo: 'cedula-tapar' },
+  sin_revisar: { error: 'Revisa la imagen y marca que el número de documento no se lee.', campo: 'cedula-revisada' },
+}
+
+/** Qué falta para enviar la cédula y a qué campo (id) llevar el foco; `null` si está lista. */
+export function faltaEnCedula(estado: EstadoCedula): { error: string; campo: string } | null {
+  return estado.tipo === 'lista' ? null : FALTA_EN_CEDULA[estado.tipo]
 }
 
 // Ruta en el bucket: la primera carpeta debe ser el id del dueño (lo exige la política de Storage).
-export function rutaCedula(maestroId: string, tipo: string, ahora = Date.now()): string {
-  return `${maestroId}/cedula-${ahora}.${extensionCedula(tipo)}`
+// Siempre es .jpg: se sube la imagen tapada, no el archivo original.
+export function rutaCedula(maestroId: string, ahora = Date.now()): string {
+  return `${maestroId}/cedula-${ahora}.jpg`
 }
 
 // Punto declarado del maestro. Se redondea a 3 decimales (unos 100 m) para no guardar su dirección exacta.
@@ -69,17 +82,12 @@ export function puntoEWKT(lat: number, lng: number): string {
   return `SRID=4326;POINT(${lng} ${lat})`
 }
 
-export function formatearTamano(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`
-}
-
 // Traduce errores de la base de datos o de Storage a un texto entendible.
 export function mensajeErrorDatos(mensaje: string): string {
   const m = mensaje.toLowerCase()
   if (m.includes('row-level security') || m.includes('permission denied'))
     return 'Tu cuenta no tiene permiso para esta acción. Cierra sesión, vuelve a ingresar e inténtalo de nuevo.'
-  if (m.includes('mime') || m.includes('invalid_mime_type')) return 'El archivo debe ser una imagen JPG o PNG, o un PDF.'
+  if (m.includes('mime') || m.includes('invalid_mime_type')) return 'El archivo debe ser una imagen JPG o PNG.'
   if (m.includes('exceeded') || m.includes('too large') || m.includes('payload'))
     return 'El archivo pesa más de 5 MB. Prueba con una foto más liviana.'
   if (m.includes('failed to fetch') || m.includes('network'))

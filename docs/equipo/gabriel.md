@@ -121,7 +121,7 @@ Con `servicioDenuncias.ts` de Diego.
 
 Commit: `feat(denuncias): denunciar reseñas y moderarlas`.
 
-### 8. Congelamiento · **viernes 27**
+### 8. Congelamiento · **miércoles 9-12**
 
 Solo correcciones. Recorre el flujo completo en local con Joaquín antes de que pase `premain` a `main`.
 

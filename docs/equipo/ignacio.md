@@ -60,7 +60,7 @@ usuario (copia la idea de `traducirErrorContacto` en `src/features/contacto/serv
 pasan, el PR está fusionado y le avisaste a Joaquín en el issue que la aplique en producción.
 Commit: `db(solicitudes): tabla, funciones y servicio [aditiva]`.
 
-### 2. Reglas que cambian el comportamiento · **martes 24** · migración de cambio (se aplica el viernes 27)
+### 2. Reglas que cambian el comportamiento · **martes 24** · migración de cambio (se aplica el miércoles 9-12)
 
 Rama `ignacio/solicitudes-reglas`. Migración `20261124000000_resena_exige_solicitud.sql`:
 
