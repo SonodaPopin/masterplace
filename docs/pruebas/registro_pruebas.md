@@ -166,3 +166,33 @@ No fue necesario modificar las pruebas E2E después de incorporar los últimos c
 Las pruebas se realizaron contra Supabase local. La suite E2E no evalúa directamente las nuevas funcionalidades de denuncias ni de protección del número de documento.
 
 Queda pendiente verificar la ejecución remota del job E2E en GitHub Actions.
+
+## E4 · Pruebas de abuso (issue #83)
+
+Las pruebas se realizan contra Supabase local, utilizando cuentas ficticias y sin afectar a producción.
+
+### TA-01 · Acceso administrativo como cliente
+
+- **Fecha:** 05-12-2026.
+- **Requisitos asociados:** RF-2, RF-8.
+- **Intento:** acceder directamente a `/admin` utilizando una cuenta con rol de cliente.
+- **Método:** prueba automatizada con Playwright (`e2e/abuso/acceso-admin.spec.ts`).
+- **Resultado esperado:** el cliente no puede acceder al contenido reservado para administradores.
+- **Resultado obtenido:** el sistema muestra el mensaje «Esta sección es solo para administración.». Las pestañas y los paneles de cédulas y denuncias no se renderizan. El usuario conserva su rol de cliente.
+- **Veredicto:** aprobado.
+
+**Evidencias de ejecución:**
+
+- Ejecución individual: 1/1 aprobada en 5,1 s.
+- Ejecución repetida: 5/5 aprobadas en 17,2 s.
+- Total: 6 ejecuciones consecutivas satisfactorias.
+- Defectos detectados: ninguno.
+
+**Limitación:** se comprueba la restricción de acceso desde la interfaz. Esta prueba no verifica directamente las políticas RLS de la base de datos.
+
+**Validación de regresión:**
+
+- Suite E2E completa: 6/6 pruebas aprobadas en 22,1 s.
+- Pruebas unitarias: 284/284 aprobadas en 26 archivos.
+- Lint y typecheck: correctos.
+- No se detectaron regresiones en los flujos evaluados.
