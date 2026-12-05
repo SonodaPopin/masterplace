@@ -132,3 +132,37 @@ Se actualizaron los selectores del encabezado, la calificación y la confirmaci�
 No se identificaron defectos funcionales en los flujos evaluados. El fallo inicial se resolvió modificando exclusivamente el código de pruebas.
 
 Queda pendiente repetir las validaciones tras la incorporación de los PR de denuncias y protección del número de documento de la cédula, así como validar la ejecución remota del job E2E en GitHub Actions.
+
+## E4 · Validación final de regresión (05-12-2026)
+
+Se incorporaron los cambios de `origin/premain` hasta el commit `930507b` mediante el merge `d8177b8` en la rama `hugo/pruebas-e2e`.
+
+La integración incluye los PR de denuncias (#135), protección del número de documento de la cédula (#132), pruebas de solicitudes en la base de datos (#144) y actualizaciones de dependencias (#145 y #146).
+
+### Preparación del entorno
+
+- Merge realizado sin conflictos.
+- Instalación reproducible de dependencias mediante `npm ci`.
+- Verificación de las dependencias de Playwright y Tesseract.
+- Reinicio de Supabase local mediante `db reset --local`.
+- Auditoría de dependencias: 0 vulnerabilidades detectadas.
+
+### Resultados de las pruebas E2E
+
+| Prueba | Resultado | Tiempo |
+|---|---|---:|
+| Búsqueda de maestros | Aprobada | 3,3 s |
+| Contacto, solicitud y reseña | Aprobada | 8,0 s |
+| Navegación móvil | Aprobada | 2,3 s |
+| Registro e inicio de sesión | Aprobada | 3,7 s |
+| Inicio de la aplicación | Aprobada | 1,0 s |
+
+- Suite completa: 5/5 pruebas aprobadas en 21,4 s.
+- Pruebas unitarias: 284/284 aprobadas en 26 archivos.
+- Lint, typecheck y build: correctos.
+
+No fue necesario modificar las pruebas E2E después de incorporar los últimos cambios de premain. No se detectaron regresiones funcionales en los flujos evaluados.
+
+Las pruebas se realizaron contra Supabase local. La suite E2E no evalúa directamente las nuevas funcionalidades de denuncias ni de protección del número de documento.
+
+Queda pendiente verificar la ejecución remota del job E2E en GitHub Actions.

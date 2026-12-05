@@ -147,3 +147,32 @@ Se mantienen las limitaciones de las mediciones anteriores:
 - Persiste la vulnerabilidad crítica de una dependencia de desarrollo detectada mediante npm.
 
 Esta medición es intermedia y deberá actualizarse tras integrar los PR pendientes.
+
+## E4 · Medición final de cobertura y regresión (05-12-2026)
+
+Validación realizada tras incorporar premain hasta el commit `930507b`.
+
+| Indicador | 02-12-2026 | 04-12-2026 | 05-12-2026 |
+|---|---:|---:|---:|
+| Pruebas unitarias aprobadas | 200 | 234 | 284 |
+| Archivos de pruebas | 19 | 22 | 26 |
+| Cobertura de sentencias | 79,15 % | 82,90 % | 86,25 % |
+| Cobertura de ramas | 77,15 % | 80,47 % | 82,44 % |
+| Cobertura de funciones | 76,41 % | 83,58 % | 87,28 % |
+| Cobertura de líneas | 79,01 % | 82,51 % | 85,91 % |
+| Pruebas E2E aprobadas | 5/5 | 5/5 | 5/5 |
+
+**RNF-5:** aprobado respecto a los umbrales de cobertura configurados y las comprobaciones de lint, typecheck y compilación.
+
+Las cinco pruebas E2E finalizaron correctamente sin requerir modificaciones tras incorporar los últimos cambios de premain.
+
+La vulnerabilidad crítica de cross-spawn registrada en mediciones anteriores fue resuelta mediante el PR #145. La ejecución de `npm audit` no detectó vulnerabilidades.
+
+### Limitaciones y observaciones
+
+- RNF-6: pendiente comprobar la persistencia de mensajes bajo carga concurrente.
+- RNF-7: las pruebas E2E no constituyen una evaluación completa de accesibilidad.
+- RNF-8: la prueba móvil utiliza emulación de Chromium a 375 px.
+- Persiste la advertencia de Vite por el tamaño del bundle principal (677,50 kB).
+- npm informa que la versión instalada de ESLint ya no recibe soporte.
+- Pendiente validar la ejecución remota de las pruebas E2E en GitHub Actions.
