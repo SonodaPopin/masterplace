@@ -46,6 +46,66 @@ e ingreso. Servidor local (`npm run dev`) contra el Supabase del proyecto, rama 
   ubicación.
 - No se probó con un lector de pantalla real (NVDA o VoiceOver).
 
+## E4 · Actualización de mediciones (02-12-2026)
+
+Responsable: Hugo.
+Rama: `hugo/pruebas-e2e`.
+Commit base: `569734b`, con cambios E2E posteriores pendientes de commit.
+
+| RNF | Objetivo | Prueba | Método y condiciones | Valor obtenido | Veredicto |
+|---|---|---|---|---|---|
+| RNF-5 Mantenibilidad | Cobertura ≥ 70 % en módulos críticos; TypeScript sin errores | TNF-05 | Vitest con v8 sobre `src/lib`, lint y typecheck | 200 pruebas aprobadas en 19 archivos; cobertura global de líneas 79,01 %; lint y TypeScript sin errores | Cumple para los módulos críticos identificados en E3 y los umbrales globales configurados |
+| RNF-6 Capacidad | 50 concurrentes sin caída ni pérdida de mensajes | TNF-02 / E2E-03 | Dos sesiones independientes de Playwright contra Supabase local | Mensaje enviado, confirmado y recibido por Realtime; sin duplicación observada en el receptor | Evidencia funcional adicional. Sigue pendiente la medición de mensajes bajo carga de 50 usuarios |
+| RNF-7 Accesibilidad | Teclado, foco, etiquetas, contraste y alternativa de lista al mapa | E2E-04 | Chromium con viewport de 375 × 812 px | Alternancia entre lista y mapa correcta; resultados conservados | Parcial: no sustituye la revisión completa de accesibilidad |
+| RNF-8 Compatibilidad | Navegadores Chrome, Firefox y Edge; adaptación desde 360 px | E2E-04 | Emulación móvil de Chromium a 375 × 812 px | Búsqueda funcional y sin desbordamiento horizontal | Parcial: falta comprobar 360 px y los demás navegadores |
+
+### TNF-05 · Cobertura global
+
+| Métrica | Umbral configurado | Valor obtenido | Veredicto |
+|---|---:|---:|---|
+| Sentencias | 70 % | 79,15 % | Cumple |
+| Ramas | 70 % | 77,15 % | Cumple |
+| Funciones | 65 % | 76,41 % | Cumple |
+| Líneas | 70 % | 79,01 % | Cumple |
+
+### Cobertura de módulos críticos
+
+| Archivo | Cobertura de líneas | Veredicto respecto al 70 % |
+|---|---:|---|
+| `geo/haversine.ts` | 100 % | Cumple |
+| `reputacion/promedioBayesiano.ts` | 71,42 % | Cumple |
+| `maestros/validacion.ts` | 97,43 % | Cumple |
+| `auth/validacion.ts` | 97,36 % | Cumple |
+| `moderacion/moderacion.ts` | 100 % | Cumple |
+| `busqueda/resultados.ts` | 100 % | Cumple |
+| `rut/rut.ts` | 100 % | Cumple |
+| `maestros/rutMaestro.ts` | 100 % | Cumple |
+| `solicitudes/reglas.ts` | 100 % | Cumple |
+| `solicitudes/presentacion.ts` | 100 % | Cumple |
+
+Se conservan los módulos críticos identificados en E3 y se añaden los archivos de validación de RUT y reglas de solicitudes incorporados en E4.
+
+### Verificaciones técnicas adicionales
+
+| Comando | Resultado |
+|---|---|
+| `npm run lint` | Sin errores |
+| `npm run typecheck` | Sin errores |
+| `npm run test:coverage` | 200 de 200 pruebas aprobadas |
+| `npm run build` | Compilación correcta |
+| `npm run e2e` | 5 de 5 pruebas aprobadas |
+| `npm audit` | 1 vulnerabilidad crítica en `cross-spawn@7.0.6` |
+
+### Interpretación y limitaciones
+
+- La cobertura global corresponde a las pruebas unitarias de Vitest sobre `src/lib`. No incluye cobertura adicional de Playwright.
+- Existen archivos sin cobertura unitaria, especialmente los relacionados con Supabase y el contexto de autenticación.
+- Las pruebas E2E complementan las unitarias al comprobar flujos completos con navegador y backend real.
+- No se realizó una nueva medición de carga TNF-02. Se mantienen los resultados y limitaciones de E3.
+- La compilación presenta una advertencia por un archivo JavaScript de 632,27 kB, superior al umbral de 500 kB de Vite.
+- `npm audit` detectó una vulnerabilidad crítica de inyección de comandos en Windows en `cross-spawn`, dependencia transitiva de desarrollo de ESLint. La actualización propuesta es 7.1.2. Su corrección queda pendiente de coordinación con el equipo.
+- La ejecución de las pruebas E2E en GitHub Actions está pendiente de validación remota.
+
 ## TNF-02 · Búsqueda con la función de Laplace (03-12-2026)
 
 Complementa la prueba de carga TNF-02, no la reemplaza: mide a **una persona buscando, sin concurrencia**. Búsqueda sin oficio en Concepción: `buscar_maestros(null, 8101, -36.8269, -73.0498, p_orden)`.
@@ -59,3 +119,60 @@ Complementa la prueba de carga TNF-02, no la reemplaza: mide a **una persona bus
 - **Ordenar por reputación no agrega tiempo medible:** la función calcula las estadísticas de reseñas en los dos órdenes (48,2 frente a 48,8 ms en producción).
 - **La mayor parte del tiempo de respuesta es red y API:** unos 250 ms de respuesta frente a unos 50 ms dentro de la base. La base de producción lee más datos que la local (1803 frente a 117 bloques), porque tiene más maestros, coberturas y reseñas.
 - **Veredicto:** con una persona, el p95 (494 ms) queda muy bajo los 3 s de RNF-2. El veredicto con 50 usuarios concurrentes sigue siendo el de TNF-02 (15-11, función anterior); no se repitió la carga para no exigir la base de producción antes de la demo. Estos tiempos no son comparables con los de TNF-02: otro momento, otra red y sin concurrencia.
+
+## E4 · Actualización de cobertura y regresión (04-12-2026)
+
+Validación realizada después de incorporar `premain` hasta el commit `88e75c2`.
+
+| Indicador | Medición 02-12-2026 | Medición 04-12-2026 |
+|---|---:|---:|
+| Pruebas unitarias aprobadas | 200 | 234 |
+| Archivos de pruebas | 19 | 22 |
+| Cobertura de sentencias | 79,15 % | 82,90 % |
+| Cobertura de ramas | 77,15 % | 80,47 % |
+| Cobertura de funciones | 76,41 % | 83,58 % |
+| Cobertura de líneas | 79,01 % | 82,51 % |
+| Pruebas E2E aprobadas | 5/5 | 5/5 |
+
+**RNF-5:** se mantienen superados los umbrales de cobertura configurados. Lint, typecheck y compilación de producción finalizan correctamente.
+
+Las pruebas de regresión E2E confirman la compatibilidad de los flujos evaluados con las 21 migraciones actuales y los cambios de interfaz incorporados.
+
+Se mantienen las limitaciones de las mediciones anteriores:
+
+- RNF-6: pendiente comprobar la persistencia de mensajes bajo carga concurrente.
+- RNF-7: las pruebas E2E no constituyen una evaluación completa de accesibilidad.
+- RNF-8: la prueba móvil utiliza emulación de Chromium a 375 px.
+- Persiste la advertencia de Vite por el tamaño del bundle principal (643,56 kB).
+- Persiste la vulnerabilidad crítica de una dependencia de desarrollo detectada mediante npm.
+
+Esta medición es intermedia y deberá actualizarse tras integrar los PR pendientes.
+
+## E4 · Medición final de cobertura y regresión (05-12-2026)
+
+Validación realizada tras incorporar premain hasta el commit `930507b`.
+
+| Indicador | 02-12-2026 | 04-12-2026 | 05-12-2026 |
+|---|---:|---:|---:|
+| Pruebas unitarias aprobadas | 200 | 234 | 284 |
+| Archivos de pruebas | 19 | 22 | 26 |
+| Cobertura de sentencias | 79,15 % | 82,90 % | 86,25 % |
+| Cobertura de ramas | 77,15 % | 80,47 % | 82,44 % |
+| Cobertura de funciones | 76,41 % | 83,58 % | 87,28 % |
+| Cobertura de líneas | 79,01 % | 82,51 % | 85,91 % |
+| Pruebas E2E aprobadas | 5/5 | 5/5 | 5/5 |
+
+**RNF-5:** aprobado respecto a los umbrales de cobertura configurados y las comprobaciones de lint, typecheck y compilación.
+
+Las cinco pruebas E2E finalizaron correctamente sin requerir modificaciones tras incorporar los últimos cambios de premain.
+
+La vulnerabilidad crítica de cross-spawn registrada en mediciones anteriores fue resuelta mediante el PR #145. La ejecución de `npm audit` no detectó vulnerabilidades.
+
+### Limitaciones y observaciones
+
+- RNF-6: pendiente comprobar la persistencia de mensajes bajo carga concurrente.
+- RNF-7: las pruebas E2E no constituyen una evaluación completa de accesibilidad.
+- RNF-8: la prueba móvil utiliza emulación de Chromium a 375 px.
+- Persiste la advertencia de Vite por el tamaño del bundle principal (677,50 kB).
+- npm informa que la versión instalada de ESLint ya no recibe soporte.
+- Pendiente validar la ejecución remota de las pruebas E2E en GitHub Actions.
