@@ -92,11 +92,26 @@ Cada una se documenta en la bitácora como iteración: disparador, alternativas,
 
 - **RUT:** se pide en el registro de maestro, se valida con dígito verificador (módulo 11) y es único
   (`maestros_privado.rut`, que hoy existe pero el formulario no llena).
-- **Número de documento oculto antes de subir:** en el navegador, el maestro tapa el número con un rectángulo que queda
-  grabado en la imagen; el servidor nunca lo recibe. Se pide solo el anverso.
+- **Número de documento oculto antes de subir:** en el navegador, la app busca el número y lo tapa con un rectángulo
+  que queda grabado en la imagen; si no lo encuentra, lo tapa el maestro. Siempre revisa el resultado antes de enviar.
+  Se sube solo esa imagen nueva (sin metadatos), no la foto original. Se pide solo el anverso, en JPG o PNG.
+  **Límites:** depende de esa revisión, así que el administrador rechaza la cédula si el número se lee. Además, la
+  cédula nueva repite el número en microtexto en el anverso (Resolución exenta 466 de 2024 del Registro Civil), y eso
+  no se tapa.
+- **Foto con la cámara y un marco guía (cambio del 02-12):** la opción principal abre la cámara del navegador con un
+  marco del tamaño de la cédula, y solo se guarda esa parte. La foto queda derecha y sin el fondo, que es lo que más le
+  cuesta al OCR. Usa la cámara trasera principal y, en Chrome, una foto real en vez de un cuadro del video: en la
+  prueba con un Samsung S25, Chrome abría una cámara de foco fijo y la cédula salía borrosa. Si la persona no da
+  permiso, no hay cámara o el navegador no la permite, se elige una foto como antes.
+  **Alternativa descartada:** pedir también el reverso. Allí el número aparece de nuevo (en las líneas de abajo y,
+  probablemente, en el QR), así que habría que taparlo casi entero, y el administrador no lo necesita para verificar la
+  identidad: se guardarían más datos personales sin ganar nada.
 - **Vigencia de 90 días**, como Mercado Público: al aprobar se guarda la fecha de vencimiento (no la imagen); al vencer,
   el sello de identidad caduca y se pide subir la cédula otra vez.
-- **Sin OCR:** E1 lo dejó fuera del alcance y sería frágil.
+- **OCR solo para ubicar el número (cambio del 01-12):** E1 dejó fuera del alcance leer los datos de la cédula con
+  OCR, y sigue fuera. tesseract.js corre en el navegador, con archivos servidos desde nuestro sitio, y busca la
+  etiqueta «Número de documento» para proponer qué tapar. No valida la identidad ni guarda el texto leído. Como es
+  frágil con fotos de celular, nunca bloquea: si falla o demora, queda el modo manual.
 - **Intercambio:** se sacrificó la consulta de vigencia del documento en el Registro Civil, que requiere el número de
   serie, para obtener minimización de datos, en razón de la Ley 21.719 (vigente desde el 01-12-2026).
 
