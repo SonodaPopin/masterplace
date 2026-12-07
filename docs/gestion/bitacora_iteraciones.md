@@ -78,7 +78,7 @@ decisión está en `docs/PLAN_FINAL.md` §2 y §3. Estado al 03-12.
 
 | # | Observación (resumen) | Qué cambiamos | Evidencia | Estado |
 |---|---|---|---|---|
-| O3 | Usar la fórmula de Laplace para ordenar por reseñas | Se adopta Laplace por estrellas, `L = (n·r + 15)/(n + 5)`: un voto ficticio por cada estrella, es decir, el promedio bayesiano con C = 3 fijo y m = 5. Ordena la búsqueda («Mejor evaluados»); en pantalla se muestra el promedio real con la cantidad de reseñas. Ver Iteración 6 | `docs/ciencias/CI-2_*.md`, `src/lib/reputacion/` | En curso |
+| O3 | Usar la fórmula de Laplace para ordenar por reseñas | Se adopta Laplace por estrellas, `L = (n·r + 15)/(n + 5)`: un voto ficticio por cada estrella, es decir, el promedio bayesiano con C = 3 fijo y m = 5. Ordena la búsqueda («Mejor evaluados»); en pantalla se muestra el promedio real con la cantidad de reseñas. Ver Iteración 6 | `docs/ciencias/CI-2_*.md`, `src/lib/reputacion/`, #143 | Hecho (04-12) |
 | O4 | Validar el código con un bot en GitHub | Repositorio con reglas de ramas (CI obligatoria y una revisión antes de fusionar), CodeQL, Dependabot y escaneo de secretos | Rulesets y pestaña *Security* del repositorio | Hecho (21-11) |
 | O5 | Planificar en un kanban y hacer seguimiento | Tablero de GitHub Projects: un issue por tarea con responsable, fecha límite, horas estimadas y reales; comentario diario «Hice / Mañana / Me bloquea» en el issue | Tablero del proyecto; `docs/equipo/COMO_TRABAJAMOS.md` §4 | Hecho (03-12) |
 | O6 | Se trabajó «retroactivamente»: cada uno esperaba lo que otro subía a `main` | Contratos primero: la migración aditiva y el archivo de servicio con sus tipos se fusionan antes que las pantallas, y cada uno trabaja en paralelo contra ese contrato (cinco contratos, del 22 al 23-11) | `docs/equipo/COMO_TRABAJAMOS.md` §1; historial de PR | Hecho (27-11) |
@@ -264,11 +264,12 @@ parciales o en revisión y 1 pendiente: la Integración 2 no se cumplió ese dí
   `revisar_identidad` en la Iteración 2). Cambian RB-2 y RB-7: la reseña exige una solicitud realizada y hay una
   reseña por solicitud, no por contacto, así un cliente que vuelve a contratar al mismo maestro puede reseñar cada
   trabajo.
-- **Efecto verificado (parcial, 03-12):** las 9 pruebas de `src/lib/solicitudes/reglas.test.ts` (Ignacio) confirman
-  los límites de tiempo en las funciones del navegador (la base exige los mismos plazos con la migración del 9-12): no
-  se puede marcar «Realizado» ni 1 ms antes de las 2 horas desde la fecha acordada, y no se puede reseñar 1 ms después
-  de los 30 días. [PENDIENTE: prueba de que no se puede reseñar sin solicitud realizada ni dos veces (Hugo, TA-02 a
-  TA-04). La migración que lo exige en la base se aplica en el congelamiento del 9-12.]
+- **Efecto verificado (04-12, base local):** el script `supabase/snippets/pruebas_solicitudes.sql` (Ignacio, #144;
+  88 comprobaciones, resultado en `docs/pruebas/registro_pruebas.md`) confirma en Supabase local, con la migración del
+  9-12, que no se puede reseñar sin solicitud realizada, con una solicitud ajena, dos veces sobre la misma solicitud ni
+  pasados 30 días, y que no se puede marcar «Realizado» antes de las 2 horas. Las 9 pruebas de
+  `src/lib/solicitudes/reglas.test.ts` comprueban los mismos plazos en las funciones del navegador. [PENDIENTE: las
+  pruebas extremo a extremo de Hugo (TA-02 a TA-04) y comprobarlo en producción después del congelamiento del 9-12.]
 
 ### Iteración 8 · Cédula: RUT, número oculto y vigencia (20-11-2026)
 
