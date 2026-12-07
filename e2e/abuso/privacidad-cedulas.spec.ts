@@ -53,13 +53,71 @@ test('TA-06: protección de archivos privados de identidad', async () => {
     expect(contenido.equals(archivo)).toBe(true)
   })
 
-  await test.step('Comprobar privacidad del archivo', async () => {
+    await test.step('Comprobar privacidad del archivo', async () => {
+    expect(accesoTercero.data.user!.id).not.toBe(propietarioId)
+
+    // El tercero no puede listar los archivos del propietario.
     const listado = await tercero.storage
       .from('cedulas')
       .list(propietarioId)
 
     expect(listado.error).toBeNull()
     expect(listado.data).toEqual([])
+
+    // Tampoco puede descargar un archivo cuya ruta conoce.
+    const descarga = await tercero.storage
+      .from('cedulas')
+      .download(ruta)
+
+    expect(descarga.error).not.toBeNull()
+    expect(descarga.data).toBeNull()
+
+    // No puede generar una URL firmada para el archivo.
+    const enlace = await tercero.storage
+      .from('cedulas')
+      .createSignedUrl(ruta, 60)
+
+    expect(enlace.error).not.toBeNull()
+    expect(enlace.data).toBeNull()
+  })
+
+  await test.step('Comprobar acceso sin autenticacion', async () => {
+    const anonimo = crearClienteLocal()
+
+    const sesion = await anonimo.auth.getSession()
+
+    expect(sesion.error).toBeNull()
+    expect(sesion.data.session).toBeNull()
+
+    const descarga = await anonimo.storage
+      .from('cedulas')
+      .download(ruta)
+
+    expect(descarga.error).not.toBeNull()
+    expect(descarga.data).toBeNull()
+
+    const enlace = await anonimo.storage
+      .from('cedulas')
+      .createSignedUrl(ruta, 60)
+
+    expect(enlace.error).not.toBeNull()
+    expect(enlace.data).toBeNull()
+  })
+
+  await test.step('Comprobar que el archivo no es publico', async () => {
+    const { data } = propietario.storage
+      .from('cedulas')
+      .getPublicUrl(ruta)
+
+    expect(new URL(data.publicUrl).origin).toBe(
+      'http://127.0.0.1:54321',
+    )
+
+    const respuesta = await fetch(data.publicUrl, {
+      cache: 'no-store',
+    })
+
+    expect(respuesta.ok).toBe(false)
   })
 
   await test.step('Comprobar expiración del enlace firmado', async () => {

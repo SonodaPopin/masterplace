@@ -46,7 +46,9 @@ e ingreso. Servidor local (`npm run dev`) contra el Supabase del proyecto, rama 
   ubicación.
 - No se probó con un lector de pantalla real (NVDA o VoiceOver).
 
-## E4 · Actualización de mediciones (02-12-2026)
+## E4 · Actualización de mediciones (02-12-2026) — Histórica
+
+> Medición intermedia, reemplazada por la del 05-12-2026.
 
 Responsable: Hugo.
 Rama: `hugo/pruebas-e2e`.
@@ -120,7 +122,9 @@ Complementa la prueba de carga TNF-02, no la reemplaza: mide a **una persona bus
 - **La mayor parte del tiempo de respuesta es red y API:** unos 250 ms de respuesta frente a unos 50 ms dentro de la base. La base de producción lee más datos que la local (1803 frente a 117 bloques), porque tiene más maestros, coberturas y reseñas.
 - **Veredicto:** con una persona, el p95 (494 ms) queda muy bajo los 3 s de RNF-2. El veredicto con 50 usuarios concurrentes sigue siendo el de TNF-02 (15-11, función anterior); no se repitió la carga para no exigir la base de producción antes de la demo. Estos tiempos no son comparables con los de TNF-02: otro momento, otra red y sin concurrencia.
 
-## E4 · Actualización de cobertura y regresión (04-12-2026)
+## E4 · Actualización de cobertura y regresión (04-12-2026) — Histórica
+
+> Medición intermedia, reemplazada por la del 05-12-2026.
 
 Validación realizada después de incorporar `premain` hasta el commit `88e75c2`.
 
@@ -175,7 +179,7 @@ La vulnerabilidad crítica de cross-spawn registrada en mediciones anteriores fu
 - RNF-8: la prueba móvil utiliza emulación de Chromium a 375 px.
 - Persiste la advertencia de Vite por el tamaño del bundle principal (677,50 kB).
 - npm informa que la versión instalada de ESLint ya no recibe soporte.
-- Pendiente validar la ejecución remota de las pruebas E2E en GitHub Actions.
+- Actualización del 07-12-2026: el job E2E se ejecutó satisfactoriamente en GitHub Actions durante el PR #147 y recibió la aprobación de Joaquín.
 
 
 ### E4 · Ampliación de TNF-01 (07-12-2026)
@@ -190,9 +194,79 @@ Se amplían las comprobaciones de seguridad pendientes de E3 mediante pruebas au
 | Privacidad del listado de cédulas | TA-06 | Aprobado |
 | Descarga autorizada por propietario | TA-06 | Aprobado |
 | Expiración de URL firmada | TA-06 | Aprobado |
+| Descarga directa por terceros | TA-06 | Aprobado |
+| Generación de URL firmada por terceros | TA-06 | Aprobado |
+| Descarga sin autenticación | TA-06 | Aprobado |
+| Generación de URL firmada sin autenticación | TA-06 | Aprobado |
+| Acceso mediante URL pública | TA-06 | Aprobado |
 
 Las pruebas utilizan sesiones autenticadas independientes y la clave pública de Supabase, por lo que las políticas RLS permanecen activas.
 
-Resultado conjunto: 7 ejecuciones satisfactorias de cada prueba, incluyendo la suite completa de 9 pruebas.
+Resultado: TA-05 obtuvo 7 ejecuciones satisfactorias, incluyendo la suite conjunta. TA-06 obtuvo 7 ejecuciones satisfactorias en su versión inicial y 6 adicionales en su versión ampliada.
 
 Veredicto: ampliación satisfactoria de las evidencias de TNF-01, con las limitaciones documentadas en TA-06. No constituye una auditoría integral de seguridad.
+
+## E4 · Ampliación de RNF-7: navegación mediante teclado (07-12-2026)
+
+| Indicador | Resultado |
+|---|---|
+| Enlace para saltar al contenido | Aprobado |
+| Registro e inicio de sesión | Aprobado |
+| Búsqueda y acceso al perfil | Aprobado |
+| Contacto y envío de mensajes | Aprobado |
+| Navegación por el formulario de solicitud | Aprobado |
+| Selección de estrellas mediante teclado | Aprobado |
+| Publicación de reseña | Aprobado |
+| Ejecuciones satisfactorias de TA-11 | 6/6 |
+
+**Método:** Playwright sobre Chromium y Supabase local, utilizando Tab,
+Enter, Space y flechas para interactuar con los controles evaluados.
+
+**Evidencia:** e2e/abuso/navegacion-teclado.spec.ts.
+
+**Veredicto:** cumplimiento parcial de RNF-7, con evidencia satisfactoria
+de navegación mediante teclado en el flujo principal del cliente.
+
+**Limitaciones:** la fecha del servicio se introdujo mediante fill(),
+aunque se comprobó que el campo era alcanzable mediante teclado.
+Las acciones del maestro se utilizaron como preparación del escenario.
+No se realizó una evaluación completa de contraste, lectores de pantalla
+ni accesibilidad de todas las páginas.
+
+## E4 · Validación consolidada del issue #83 (07-12-2026)
+
+Esta validación actualiza los resultados de regresión del 05-12-2026
+tras incorporar las pruebas de abuso TA-01 a TA-12.
+
+| Indicador | 05-12-2026 | 07-12-2026 |
+|---|---:|---:|
+| Pruebas unitarias aprobadas | 284 | 284 |
+| Archivos de pruebas unitarias | 26 | 26 |
+| Cobertura de sentencias | 86,25 % | 86,25 % |
+| Cobertura de ramas | 82,44 % | 82,44 % |
+| Cobertura de funciones | 87,28 % | 87,28 % |
+| Cobertura de líneas | 85,91 % | 85,91 % |
+| Pruebas Playwright aprobadas | 5/5 | 15/15 |
+| Casos de abuso aprobados | No evaluados en esta medición | 12/12 |
+
+### Veredicto por requisito
+
+| Requisito | Resultado |
+|---|---|
+| RNF-1 | Evidencias de seguridad ampliadas mediante TA-01 a TA-09 y TA-12, dentro de los escenarios aplicables |
+| RNF-5 | Aprobado respecto a cobertura, lint, typecheck y compilación |
+| RNF-6 | Evidencia parcial; pendiente comprobar persistencia de mensajes bajo carga concurrente |
+| RNF-7 | Evidencia parcial ampliada mediante TA-11 |
+| RNF-8 | Evidencia parcial mediante Chromium y emulación móvil a 375 px |
+
+### Observaciones
+
+- La cobertura unitaria se mantiene sin disminuciones.
+- Las pruebas Playwright complementan la cobertura unitaria, pero no
+  se contabilizan dentro de sus porcentajes.
+- Se mantiene la advertencia de Vite por el bundle de 677,50 kB.
+- No se realizó una nueva prueba de carga TNF-02.
+- Las pruebas de abuso no constituyen una auditoría integral de seguridad.
+- La navegación por teclado no constituye una evaluación integral de accesibilidad.
+- La suite ampliada fue validada localmente; su ejecución remota queda
+  pendiente del PR del issue #83.

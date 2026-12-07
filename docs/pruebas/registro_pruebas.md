@@ -165,7 +165,7 @@ No fue necesario modificar las pruebas E2E después de incorporar los últimos c
 
 Las pruebas se realizaron contra Supabase local. La suite E2E no evalúa directamente las nuevas funcionalidades de denuncias ni de protección del número de documento.
 
-Queda pendiente verificar la ejecución remota del job E2E en GitHub Actions.
+Actualización del 07-12-2026: el job E2E se ejecutó satisfactoriamente en GitHub Actions durante el PR #147, que recibió la aprobación de Joaquín y fue integrado en premain.
 
 ## E4 · Pruebas de abuso (issue #83)
 
@@ -262,23 +262,25 @@ Se reutilizaron las pruebas SQL existentes y el flujo E2E principal para evitar 
 
 - **Fecha:** 07-12-2026.
 - **Requisitos asociados:** RF-2, RNF-1.
-- **Intento:** consultar archivos privados de otro usuario y utilizar una URL firmada después de su expiración.
+- **Intento:** acceder a archivos privados de otro usuario, generar enlaces firmados sin autorización y utilizar enlaces expirados.
 - **Método:** prueba automatizada mediante Supabase Storage (`e2e/abuso/privacidad-cedulas.spec.ts`).
-- **Resultado esperado:** proteger los archivos privados y limitar temporalmente el acceso mediante URLs firmadas.
-- **Resultado obtenido:** el propietario puede descargar su archivo ficticio y verificar su integridad. El listado realizado por un tercero no devuelve archivos. La URL firmada permite inicialmente el acceso, pero deja de funcionar después de expirar.
-- **Veredicto:** aprobado para las comprobaciones ejecutadas.
+- **Resultado esperado:** impedir el acceso no autorizado y limitar temporalmente la validez de los enlaces firmados.
+- **Resultado obtenido:** el propietario puede subir y descargar su archivo ficticio, conservando su integridad. Un tercero no puede listar ni descargar los archivos del propietario, ni generar URLs firmadas para ellos. Los usuarios sin autenticar tampoco pueden descargar el archivo ni generar enlaces firmados. La URL pública no permite acceder al documento. La URL firmada funciona mientras está vigente y deja de funcionar al expirar.
+- **Veredicto:** aprobado.
+- **Defectos detectados:** ninguno en los escenarios evaluados.
 
-**Evidencias:**
+**Evidencias de la versión ampliada:**
 
-- Ejecución individual: 1/1 aprobada en 4,7 s.
-- Ejecución repetida: 5/5 aprobadas en 16,7 s.
+- Ejecución individual: 1/1 aprobada en 4,5 s.
+- Ejecución repetida: 5/5 aprobadas en 17,4 s.
 - Bucket privado confirmado mediante consulta SQL.
-- Defectos detectados: ninguno.
 
 **Limitaciones:**
 
 - Se utiliza una vigencia de dos segundos para agilizar la prueba de expiración. La aplicación conserva su configuración de 60 segundos.
-- No se ha comprobado directamente la descarga por un tercero, la generación de URLs firmadas por terceros ni el acceso autorizado de un administrador.
+- No se ha comprobado el acceso autorizado de un administrador.
+- Una URL firmada vigente permite acceder al archivo a quien posea el enlace durante su periodo de validez.
+- No constituye una auditoría integral de seguridad.
 
 ### Validación conjunta de TA-05 y TA-06
 
@@ -336,3 +338,75 @@ Se reutilizaron las pruebas SQL existentes y el flujo E2E principal para evitar 
 Las pruebas se ejecutaron exclusivamente sobre el entorno local, utilizando cuentas y datos ficticios.
 
 La ejecución repetida de las tres pruebas relacionadas con TA-09 obtuvo 15/15 resultados satisfactorios en aproximadamente 1,3 minutos, sin fallos.
+
+### TA-10 · Recuperación del registro de maestro
+
+- **Fecha:** 07-12-2026.
+- **Método:** prueba automatizada con Playwright.
+- **Intento:** recargar la página durante el registro, regresar al paso anterior, cerrar sesión y simular la expiración de la sesión.
+- **Resultado esperado:** conservar los datos previamente guardados y permitir retomar el registro después de autenticarse nuevamente.
+- **Resultado obtenido:** los datos del perfil se conservaron tras recargar, retroceder y volver a iniciar sesión. Ante la sesión expirada simulada, la aplicación permitió autenticarse nuevamente y recuperar el progreso.
+- **Evidencia:** `e2e/abuso/recuperacion-registro.spec.ts`.
+- **Ejecuciones:** 1/1 en 10,2 s y 5/5 en 35,4 s.
+- **Veredicto:** aprobado.
+- **Defectos detectados:** ninguno.
+- **Limitaciones:** la expiración se simuló mediante la modificación del estado de sesión y la respuesta de renovación del token; no se esperó su expiración natural.
+
+### TA-11 · Navegación mediante teclado
+
+- **Fecha:** 07-12-2026.
+- **Requisito asociado:** RNF-7.
+- **Método:** prueba automatizada con Playwright mediante Tab, Enter, Space y flechas.
+- **Intento:** recorrer el flujo principal del cliente sin utilizar el ratón.
+- **Resultado esperado:** alcanzar y activar los controles necesarios para completar las operaciones evaluadas.
+- **Resultado obtenido:** se comprobó el enlace para saltar al contenido, registro, inicio y cierre de sesión, búsqueda, acceso al perfil, contacto, envío de mensajes, solicitud de servicio, selección de estrellas y publicación de una reseña.
+- **Evidencia:** `e2e/abuso/navegacion-teclado.spec.ts` y `e2e/helpers/teclado.ts`.
+- **Ejecuciones:** 1/1 en 16,2 s y 5/5 en aproximadamente 1,2 minutos.
+- **Veredicto:** aprobado para el flujo evaluado.
+- **Defectos detectados:** ninguno confirmado en la aplicación. Se corrigió un problema de sincronización del selector de contacto en la prueba automatizada.
+- **Limitaciones:** la fecha del servicio se introdujo mediante fill(), aunque se comprobó que el campo era alcanzable mediante teclado. Las acciones del maestro se utilizaron como preparación del escenario. No se evaluaron lectores de pantalla ni contraste visual.
+
+### TA-12 · Rechazo de RUT duplicado
+
+- **Fecha:** 07-12-2026.
+- **Método:** prueba automatizada con Playwright y API autenticada de Supabase local.
+- **Intento:** registrar un maestro utilizando un RUT perteneciente a otra cuenta ficticia.
+- **Resultado esperado:** rechazar el RUT duplicado, mostrar un mensaje comprensible y conservar la integridad de los datos.
+- **Resultado obtenido:** la base devolvió el error 23505 mediante HTTP 409. La interfaz mostró el mensaje específico de duplicidad, devolvió el foco al campo RUT y conservó el error al salir del campo. El RUT original permaneció intacto y no se registraron datos privados ni documentos para la segunda cuenta. Tampoco se realizaron solicitudes de subida de la cédula.
+- **Evidencia:** `e2e/abuso/rut-duplicado.spec.ts`.
+- **Ejecuciones:** 1/1 en 6,0 s y 5/5 en 24,6 s.
+- **Veredicto:** aprobado.
+- **Defectos detectados:** ninguno.
+- **Limitaciones:** se utilizaron cuentas ficticias y la imagen de prueba del repositorio. No se evaluó la precisión del OCR.
+
+### Resultado consolidado de las pruebas de abuso y regresión
+
+- **Fecha:** 07-12-2026.
+- **Rama:** hugo/pruebas-abuso.
+- **Entorno:** Chromium, Playwright y Supabase local.
+- **Preparación:** reinicio de la base local, aplicación de las 21 migraciones y carga de la semilla ficticia.
+
+| Indicador | Resultado |
+|---|---|
+| Casos de abuso aprobados | 12/12 |
+| Pruebas automatizadas de Playwright | 15/15 |
+| Pruebas unitarias | 284/284 |
+| Archivos de pruebas unitarias | 26 |
+| Tiempo de ejecución de Playwright | Aproximadamente 60 s |
+| Tiempo de ejecución de Vitest | 1,85 s |
+| Lint | Sin errores |
+| Typecheck | Sin errores |
+| Build | Correcto, 4,16 s |
+
+La suite contiene cinco pruebas originales del issue #82 y diez pruebas
+adicionales del issue #83. Algunos casos de abuso comparten pruebas
+automatizadas o reutilizan comprobaciones del flujo principal.
+
+Los doce casos de abuso obtuvieron resultados satisfactorios dentro
+de los escenarios y limitaciones documentados.
+
+No se detectaron regresiones en la ejecución final desde una base limpia.
+No se utilizaron datos ni credenciales de producción.
+
+La ejecución remota de la suite ampliada queda pendiente de la
+integración continua del PR correspondiente al issue #83.
