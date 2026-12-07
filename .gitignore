@@ -32,3 +32,8 @@ coverage
 !.env.example
 .superdesign
 /supabase/snippets
+
+# Resultados de Playwright
+/playwright-report/
+/test-results/
+/playwright/.cache/
