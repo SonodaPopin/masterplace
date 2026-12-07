@@ -287,3 +287,52 @@ Se reutilizaron las pruebas SQL existentes y el flujo E2E principal para evitar 
 - Las comprobaciones se realizan mediante la API con la clave pública y sesiones independientes.
 - No se utiliza service_role ni se modifican las políticas RLS.
 - No se detectaron regresiones en los flujos evaluados.
+
+### TA-07 — Validación de archivos de identidad
+
+- **Fecha:** 07-12-2026.
+- **Método:** prueba automatizada con Playwright sobre Supabase local.
+- **Intento:** cargar un archivo de texto, un archivo de texto renombrado como JPG y un archivo de 50 MiB durante el registro de un maestro.
+- **Resultado esperado:** rechazo de archivos inválidos o superiores a 5 MiB, sin permitir su envío al almacenamiento.
+- **Resultado obtenido:** los tres archivos fueron rechazados mediante mensajes explicativos. No se realizaron solicitudes de subida al almacenamiento y el formulario impidió continuar sin una imagen válida.
+- **Evidencia:** `e2e/abuso/validacion-archivos.spec.ts`.
+- **Veredicto:** aprobado.
+- **Defectos detectados:** ninguno en los escenarios evaluados.
+- **Limitaciones:** se comprobó la validación desde la interfaz, no la carga directa mediante la API de almacenamiento.
+
+### TA-08 — Tratamiento seguro de contenido introducido por usuarios
+
+- **Fecha:** 07-12-2026.
+- **Método:** pruebas automatizadas con Playwright y API autenticada de Supabase local.
+- **Intento:** introducir etiquetas HTML en la descripción de un maestro, un mensaje de chat y una reseña.
+- **Resultado esperado:** el contenido debe mostrarse como texto literal, sin interpretarse como elementos HTML.
+- **Resultado obtenido:** los tres campos conservaron el contenido introducido sin generar elementos HTML correspondientes al marcado. Se comprobó su persistencia tras recargar las páginas.
+- **Evidencia:** `e2e/abuso/texto-seguro.spec.ts` y `e2e/contacto-solicitud-resena.spec.ts`.
+- **Ejecuciones:** 22/22 satisfactorias durante la validación específica de TA-08.
+- **Veredicto:** aprobado.
+- **Defectos detectados:** ninguno en los escenarios evaluados.
+- **Limitaciones:** se utilizaron etiquetas HTML inofensivas. La prueba verifica el escape del contenido evaluado, pero no constituye una auditoría exhaustiva de XSS.
+
+### TA-09 — Validación de entradas inesperadas y excesivas
+
+- **Fecha:** 07-12-2026.
+- **Método:** pruebas automatizadas con Playwright.
+- **Intento:** introducir caracteres especiales y parámetros de 10.000 caracteres en la URL de búsqueda, además de textos de 10.000 caracteres en la descripción del maestro, mensajes y reseñas.
+- **Resultado esperado:** tratamiento controlado de parámetros inválidos, aplicación de los límites de longitud y recuperación del funcionamiento normal.
+- **Resultado obtenido:**
+  - Los parámetros inválidos de búsqueda se trataron mediante los filtros predeterminados.
+  - La búsqueda válida posterior recuperó los dos maestros esperados.
+  - La descripción excesivamente larga fue rechazada.
+  - El mensaje quedó limitado a 2.000 caracteres.
+  - La reseña respetó su límite de longitud.
+  - Los formularios permitieron corregir las entradas y continuar normalmente.
+- **Evidencia:** `e2e/abuso/validacion-busqueda.spec.ts`, `e2e/abuso/validacion-archivos.spec.ts` y `e2e/contacto-solicitud-resena.spec.ts`.
+- **Veredicto:** aprobado para los escenarios evaluados.
+- **Defectos detectados:** ninguno en los escenarios evaluados.
+- **Limitaciones:** dado que la búsqueda no dispone de un campo de texto libre, se evaluaron sus parámetros de URL. No se realizó una auditoría exhaustiva de inyección SQL ni de los límites mediante peticiones directas a la API.
+
+### Ejecución conjunta TA-07 a TA-09
+
+Las pruebas se ejecutaron exclusivamente sobre el entorno local, utilizando cuentas y datos ficticios.
+
+La ejecución repetida de las tres pruebas relacionadas con TA-09 obtuvo 15/15 resultados satisfactorios en aproximadamente 1,3 minutos, sin fallos.

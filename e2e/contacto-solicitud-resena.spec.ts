@@ -17,9 +17,9 @@ test('Un cliente puede contactar, solicitar un servicio y publicar una reseña',
   const correoMaestro = 'maestro17@masterplace.test'
   const contrasenaMaestro = 'Masterplace-dev-2026'
 
-  const mensaje = `Hola, necesito un servicio de gasfitería. E2E ${identificador}`
+  const mensaje = `<strong data-ta08="mensaje">Mensaje E2E ${identificador}</strong>`
   const descripcion = `Reparación de llave de agua. E2E ${identificador}`
-  const comentario = `Excelente servicio. Prueba E2E ${identificador}`
+  const comentario = `<strong data-ta08="resena">Excelente servicio. E2E ${identificador}</strong>`
 
   const contextoMaestro = await browser.newContext({
     baseURL: 'http://127.0.0.1:3000',
@@ -123,7 +123,11 @@ test('Un cliente puede contactar, solicitar un servicio y publicar una reseña',
         'Actualización en tiempo real conectada.',
         { exact: true },
       )).toBeVisible()
+      // TA-09: limite de longitud del mensaje.
+      const campoMensaje = cliente.locator('#mensaje-contenido')
 
+      await campoMensaje.fill('a'.repeat(10_000))
+      await expect(campoMensaje).toHaveValue('a'.repeat(2000))
       await cliente.getByLabel('Escribe un mensaje').fill(mensaje)
 
       await cliente.getByRole('button', {
@@ -144,6 +148,24 @@ test('Un cliente puede contactar, solicitar un servicio y publicar una reseña',
       await expect(maestro.getByText(mensaje, {
         exact: true,
       })).toHaveCount(1)
+            // TA-08: el mensaje debe mostrarse como texto literal.
+      await expect(
+        cliente.locator('[data-ta08="mensaje"]'),
+      ).toHaveCount(0)
+
+      await expect(
+        maestro.locator('[data-ta08="mensaje"]'),
+      ).toHaveCount(0)
+
+      await maestro.reload()
+
+      await expect(maestro.getByText(mensaje, {
+        exact: true,
+      })).toBeVisible()
+
+      await expect(
+        maestro.locator('[data-ta08="mensaje"]'),
+      ).toHaveCount(0)
     })
 
     await test.step('Crear una solicitud de servicio', async () => {
@@ -238,7 +260,18 @@ test('Un cliente puede contactar, solicitar un servicio y publicar una reseña',
 
       await calificacion.check()
       await expect(calificacion).toBeChecked()
+      // TA-09: limite de longitud de la resena.
+      const campoComentario = cliente.locator('#resena-comentario')
 
+      const limite = Number(
+        await campoComentario.getAttribute('maxlength'),
+      )
+
+      expect(limite).toBeGreaterThan(0)
+      expect(limite).toBeLessThanOrEqual(1000)
+
+      await campoComentario.fill('a'.repeat(10_000))
+      await expect(campoComentario).toHaveValue('a'.repeat(limite))
       await cliente.locator('#resena-comentario').fill(comentario)
 
       await cliente.getByRole('button', {
@@ -268,6 +301,27 @@ test('Un cliente puede contactar, solicitar un servicio y publicar una reseña',
         name: 'Publicar reseña',
         exact: true,
       })).toHaveCount(0)
+    })
+        await test.step('TA-08: comprobar el comentario en el perfil público', async () => {
+      await cliente.goto(`/maestros/${maestroId}`)
+
+      const textoResena = cliente.locator('.resena-texto').filter({
+        hasText: comentario,
+      })
+
+      await expect(textoResena).toHaveText(comentario)
+
+      await expect(
+        cliente.locator('[data-ta08="resena"]'),
+      ).toHaveCount(0)
+
+      await cliente.reload()
+
+      await expect(textoResena).toHaveText(comentario)
+
+      await expect(
+        cliente.locator('[data-ta08="resena"]'),
+      ).toHaveCount(0)
     })
   } finally {
     await contextoMaestro.close()
