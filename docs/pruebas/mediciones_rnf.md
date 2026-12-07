@@ -176,3 +176,23 @@ La vulnerabilidad crítica de cross-spawn registrada en mediciones anteriores fu
 - Persiste la advertencia de Vite por el tamaño del bundle principal (677,50 kB).
 - npm informa que la versión instalada de ESLint ya no recibe soporte.
 - Pendiente validar la ejecución remota de las pruebas E2E en GitHub Actions.
+
+
+### E4 · Ampliación de TNF-01 (07-12-2026)
+
+Se amplían las comprobaciones de seguridad pendientes de E3 mediante pruebas automatizadas contra Supabase local.
+
+| Comprobación | Evidencia | Resultado |
+|---|---|---|
+| Lectura de contactos ajenos | TA-05 | Aprobado |
+| Lectura de mensajes ajenos | TA-05 | Aprobado |
+| Lectura de solicitudes ajenas | TA-05 | Aprobado |
+| Privacidad del listado de cédulas | TA-06 | Aprobado |
+| Descarga autorizada por propietario | TA-06 | Aprobado |
+| Expiración de URL firmada | TA-06 | Aprobado |
+
+Las pruebas utilizan sesiones autenticadas independientes y la clave pública de Supabase, por lo que las políticas RLS permanecen activas.
+
+Resultado conjunto: 7 ejecuciones satisfactorias de cada prueba, incluyendo la suite completa de 9 pruebas.
+
+Veredicto: ampliación satisfactoria de las evidencias de TNF-01, con las limitaciones documentadas en TA-06. No constituye una auditoría integral de seguridad.

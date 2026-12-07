@@ -240,3 +240,50 @@ Entorno local de Supabase, con las 21 migraciones aplicadas y datos ficticios.
 - Defectos detectados: ninguno.
 
 Se reutilizaron las pruebas SQL existentes y el flujo E2E principal para evitar duplicar comprobaciones. La nueva prueba complementa estas evidencias mediante la navegación directa a páginas restringidas y la verificación de las acciones disponibles para ambos participantes.
+
+
+### TA-05 · Acceso a conversaciones ajenas
+
+- **Fecha:** 07-12-2026.
+- **Requisitos asociados:** RF-4, RF-11, RNF-1.
+- **Intento:** consultar contactos, mensajes y solicitudes de servicio pertenecientes a otros usuarios.
+- **Método:** prueba automatizada mediante la API de Supabase (`e2e/abuso/privacidad-conversaciones.spec.ts`).
+- **Resultado esperado:** únicamente los participantes pueden consultar los registros evaluados.
+- **Resultado obtenido:** ambos participantes pueden consultar el contacto, el mensaje y la solicitud. Las consultas realizadas por un tercer cliente devuelven arreglos vacíos, sin exponer información.
+- **Veredicto:** aprobado.
+
+**Evidencias:**
+
+- Ejecución individual: 1/1 aprobada en 2,7 s.
+- Ejecución repetida: 5/5 aprobadas en 6,7 s.
+- Defectos detectados: ninguno.
+
+### TA-06 · Protección de archivos de identidad
+
+- **Fecha:** 07-12-2026.
+- **Requisitos asociados:** RF-2, RNF-1.
+- **Intento:** consultar archivos privados de otro usuario y utilizar una URL firmada después de su expiración.
+- **Método:** prueba automatizada mediante Supabase Storage (`e2e/abuso/privacidad-cedulas.spec.ts`).
+- **Resultado esperado:** proteger los archivos privados y limitar temporalmente el acceso mediante URLs firmadas.
+- **Resultado obtenido:** el propietario puede descargar su archivo ficticio y verificar su integridad. El listado realizado por un tercero no devuelve archivos. La URL firmada permite inicialmente el acceso, pero deja de funcionar después de expirar.
+- **Veredicto:** aprobado para las comprobaciones ejecutadas.
+
+**Evidencias:**
+
+- Ejecución individual: 1/1 aprobada en 4,7 s.
+- Ejecución repetida: 5/5 aprobadas en 16,7 s.
+- Bucket privado confirmado mediante consulta SQL.
+- Defectos detectados: ninguno.
+
+**Limitaciones:**
+
+- Se utiliza una vigencia de dos segundos para agilizar la prueba de expiración. La aplicación conserva su configuración de 60 segundos.
+- No se ha comprobado directamente la descarga por un tercero, la generación de URLs firmadas por terceros ni el acceso autorizado de un administrador.
+
+### Validación conjunta de TA-05 y TA-06
+
+- Suite completa: 9/9 pruebas aprobadas en 30,8 s.
+- Ambas pruebas utilizan cuentas y datos ficticios de Supabase local.
+- Las comprobaciones se realizan mediante la API con la clave pública y sesiones independientes.
+- No se utiliza service_role ni se modifican las políticas RLS.
+- No se detectaron regresiones en los flujos evaluados.
