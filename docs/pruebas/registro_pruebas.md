@@ -196,3 +196,47 @@ Las pruebas se realizan contra Supabase local, utilizando cuentas ficticias y si
 - Pruebas unitarias: 284/284 aprobadas en 26 archivos.
 - Lint y typecheck: correctos.
 - No se detectaron regresiones en los flujos evaluados.
+
+
+### TA-02 · Reseña sin servicio realizado
+
+- **Fecha:** 07-12-2026.
+- **Requisito asociado:** RF-5.
+- **Intento:** publicar una reseña sin solicitud de servicio o con una solicitud pendiente o aceptada.
+- **Método:** Playwright (`e2e/abuso/solicitudes-resenas.spec.ts`) y pruebas SQL (`supabase/snippets/pruebas_solicitudes.sql`).
+- **Resultado esperado:** impedir la publicación de reseñas asociadas a servicios no realizados.
+- **Resultado obtenido:** el acceso directo a la página de reseña muestra un mensaje explicativo y no renderiza el formulario. La base de datos rechaza las inserciones mediante los errores `RESENA_SIN_SOLICITUD` y `RESENA_SOLICITUD_NO_REALIZADA`.
+- **Veredicto:** aprobado.
+
+### TA-03 · Reseña duplicada
+
+- **Fecha:** 07-12-2026.
+- **Requisito asociado:** RF-5.
+- **Intento:** publicar una segunda reseña para una solicitud que ya tiene una.
+- **Método:** Playwright (`e2e/contacto-solicitud-resena.spec.ts`) y pruebas SQL (`supabase/snippets/pruebas_solicitudes.sql`).
+- **Resultado esperado:** impedir que un mismo servicio reciba más de una reseña.
+- **Resultado obtenido:** al volver a cargar la página, se informa que el servicio ya fue reseñado y no se muestra el botón de publicación. La base de datos rechaza una segunda inserción mediante su restricción de unicidad.
+- **Veredicto:** aprobado.
+
+### TA-04 · Realización anticipada de un servicio
+
+- **Fecha:** 07-12-2026.
+- **Requisito asociado:** RF-5 (precondición de la reseña).
+- **Intento:** marcar como realizado un servicio aceptado antes de que transcurran dos horas desde la fecha acordada.
+- **Método:** Playwright (`e2e/abuso/solicitudes-resenas.spec.ts`) y pruebas SQL (`supabase/snippets/pruebas_solicitudes.sql`).
+- **Resultado esperado:** impedir la realización anticipada del servicio.
+- **Resultado obtenido:** tanto el cliente como el maestro reciben información sobre cuándo podrán marcar el servicio como realizado. El botón correspondiente no se renderiza. La base de datos rechaza la operación con el error `AUN_NO`, incluso un segundo antes del límite, y la permite al cumplirse exactamente las dos horas.
+- **Veredicto:** aprobado.
+
+### Evidencias conjuntas de TA-02, TA-03 y TA-04
+
+Entorno local de Supabase, con las 21 migraciones aplicadas y datos ficticios.
+
+- Pruebas SQL existentes: 88/88 comprobaciones satisfactorias.
+- El script SQL revierte sus modificaciones al finalizar.
+- Nueva prueba E2E individual: 1/1 aprobada en 10,3 s.
+- Ejecución repetida: 5/5 aprobadas en 41,8 s.
+- Suite E2E completa: 7/7 aprobadas en 29,1 s.
+- Defectos detectados: ninguno.
+
+Se reutilizaron las pruebas SQL existentes y el flujo E2E principal para evitar duplicar comprobaciones. La nueva prueba complementa estas evidencias mediante la navegación directa a páginas restringidas y la verificación de las acciones disponibles para ambos participantes.
