@@ -271,10 +271,14 @@ El workflow `.github/workflows/ci.yml` incorpora un job independiente `e2e` que:
 
 El job existente de lint, TypeScript, cobertura y compilación se mantiene sin cambios.
 
-Estado: implementación completada, pendiente de ejecución satisfactoria en GitHub Actions y revisión por Joaquín.
+Estado: implementación completada. El job E2E se ejecutó satisfactoriamente en GitHub Actions y fue aprobado por Joaquín durante la revisión del PR #147, integrado el 07-12-2026.
 
 ### Alcance del issue #83
 
-Las pruebas de abuso TA-01 a TA-12 se implementarán y registrarán por separado, incluyendo intentos de acceso indebido, incumplimiento de reglas de negocio, entradas inválidas y navegación por teclado.
+Las pruebas de abuso TA-01 a TA-12 se encuentran implementadas y documentadas en `registro_pruebas.md`. Incluyen intentos de acceso indebido, incumplimiento de reglas de negocio, entradas inválidas y navegación por teclado.
 
-Sus resultados no se consideran aprobados hasta disponer de evidencia de ejecución.
+Los doce casos obtuvieron resultados satisfactorios en los escenarios evaluados. Las evidencias y limitaciones específicas se conservan en el registro de pruebas.
+
+Las pruebas se ejecutan exclusivamente sobre Supabase local, con cuentas ficticias y sin utilizar credenciales de producción.
+
+La aprobación de estos casos no constituye una auditoría integral de seguridad ni de accesibilidad.
