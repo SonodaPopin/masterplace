@@ -1,60 +1,25 @@
-# Registro de horas
+# Registro de riesgos (vivo)
 
-Base corregida tras E2 (observación O1): **2.400 horas-persona** (6 integrantes × 40 h semanales × 10 semanas) valoradas
-en $5.000 por hora. Reemplaza la base de E1 de 300 h-persona.
-Cada uno agrega una fila por día trabajado. Sirve para comparar lo estimado con lo ejecutado (R3-C6, R4-C8) y como
-evidencia de contribución (R6).
+Base: E1 §12, Tabla 37. Se revisa en cada reunión. Estados posibles: Identificado, Vigilado, **Materializado**
+(con acción aplicada) y Cerrado.
 
-| Fecha | Integrante | Horas | Tarea | Enlace (PR, commit o documento) |
-|---|---|---|---|---|
-| 2026-11-08 | Gabriel | 4 (aprox.) | Preparación del repositorio, plan hacia E3 y tareas del equipo | `c8e5843` |
-| 2026-11-09 | Gabriel | 3 (aprox.) | Plan e instrumento de validación; reglas de PR y despliegue | PR #4, PR #6 |
-| 2026-11-10 | Gabriel | 4 (aprox.) | Registro de cliente, inicio de sesión, perfil al registrarse e identidad visual | PR #10 |
-| 2026-11-11 | Gabriel | 5 (aprox.) | Registro de maestro en 3 pasos y mapa Leaflet de la búsqueda | PR #20, PR #25 |
-| 2026-11-13 | Gabriel | 7 (aprox.) | Accesibilidad (TNF-06), carnet de prueba, cola de borrado de cédulas y prueba con usuarios dentro de la app | PR #26, #35, #39, #40 |
-| 2026-11-14 | Gabriel | 2 (aprox.) | Arreglo de `buscar_maestros` y CI-1 reproducible; envío de enlaces de la validación | PR #42 |
-| 2026-11-15 | Gabriel | 3 (aprox.) | Registro de invitaciones y análisis de resultados de la validación | PR #46 |
-| 2026-11-09 a 15 | Gabriel | 5 (aprox.) | Trabajo en otro dispositivo, sin commits asociados | — |
-| 2026-11-09 | Ignacio | 1 hora y 30 minutos aprox | Revisar el borrador supabase/migrations/20261109000000_esquema_inicial.sql |  |
-| 2026-11-10 | Ignacio | 1 hora y 30 minutos aprox | Semilla: 6 comunas con código y centroides, 5 oficios, 15 maestros ficticios (3 por oficio) y 20 clientes. Creacion de función es_admin() | Update 20261109000000_esquema_inicial.sql |
-| 2026-11-11 | Ignacio | 1 hora y 30 minutos aprox | db(rls): políticas por rol y participante | db(rls): políticas por rol y participante |
-| 2026-11-13 | Ignacio | 3 hora y 30 minutos aprox | db(cedula): borrar archivo al aprobar y test(seguridad): TNF-01 accesos indebidos | Update jue 12 |
-| 2026-11-14 | Ignacio | 1 hora y 30 minutos aprox | Corregir lo que falló en TNF-01 | Update viernes 13 |
-| 2026-11-15 | Ignacio | 1 hora y 50 minutos aprox | Continuar comprobaciones en TNF-01 | Comprobaciones parciales TNF 1|
-| 2026-11-10 | Diego | 1,5 | Revisión del plan y del repositorio; borrador de la bitácora y del panel de moderación | |
-| 2026-11-11 | Diego | 1,5 | Observaciones de E2 en la bitácora y riesgo R-10; PR de documentos | PR #14 |
-| 2026-11-13 | Diego | 3 | Función `revisar_identidad`, PR del panel; revisión del MVP, Iteración 3 y borrador de la replanificación | PR #28, PR #29 |
-| 2026-11-14 | Diego | 1 | Prueba de los enlaces de validación y reclutamiento del participante P2 | |
-| 2026-11-15 | Diego | 2 | Cierre de las iteraciones 1 a 3, replanificación y preguntas probables | |
-| 2026-11-09 | Joaquín | 2 (confirmado) | Proyecto Supabase, conexión con Vercel y primer despliegue | «deploy en vercel» |
-| 2026-11-10 | Joaquín | 2 (confirmado) | Rutas SPA en Vercel y monitor de disponibilidad (UptimeRobot) | PR #13 |
-| 2026-11-12 | Joaquín | 4 (confirmado) | RF-4 contacto y RF-11 chat (enviar y listar mensajes) | PR #22 |
-| 2026-11-13 | Joaquín | 5 (confirmado) | Chat en tiempo real y bandeja de contactos | PR #37 |
-| 2026-11-09 a 15 | Joaquín | 2 (confirmado) | Revisión e integración de PR de `premain` a `main` | PR #1 a #48 |
-| 2026-11-10 | Hugo | 3 (confirmado) | CI-2: promedio bayesiano con pruebas y análisis de sensibilidad | `87791bd`, `f67038a` |
-| 2026-11-11 | Hugo | 2 (confirmado) | Plan de pruebas para E3 | PR #18 |
-| 2026-11-14 | Hugo | 5 (confirmado) | RF-5 reseñas y perfil público del maestro, con pruebas | PR #43 |
-| 2026-11-11 | Pedro | 2 (confirmado) | `haversineKm` para CI-1 | `3ea2c93`, `22176d1` |
-| 2026-11-13 | Pedro | 2 (confirmado) | Función `buscar_maestros` con PostGIS | `5d6d2b7` |
-| 2026-11-14 | Pedro | 4 (confirmado) | Pruebas de Haversine, corrección de `buscar_maestros`, CI-1 y ADR-001 | `fe7c6be` a `52446a3` |
+> Actualizado el 7-12 (corte de la evidencia del repositorio al 7-12, incluyendo `#142` y `#147`, previo al congelamiento del 9-12).
+> Cada estado conserva lo registrado al 15-11 y agrega lo ocurrido desde E3 (17-11). Los PR y los issues se citan como `#n`.
 
-## Resumen semanal (lo completa Diego)
-
-Completado por Diego el 16-11-2026. Todos los integrantes confirmaron sus horas de la semana 6.
-
-| Semana | Estimado (Gantt E1) | Registrado | Diferencia | Causa |
-|---|---|---|---|---|
-| S6 09–15 nov | 240 h | 82,3 h | −157,7 h | La implementación empezó el 9-11 y no el 12-10, como indicaba la Gantt de E1 (R-09), así que la semana 6 fue la primera de desarrollo. Además, el registro no incluye reuniones ni estudio sin entregable; ver `replanificacion.md` |
-| S7 16–22 nov | 240 h | | | |
-
-**Detalle de la semana 6 por integrante** (estimado: 40 h por persona):
-
-| Integrante | Registrado | Diferencia |
-|---|---|---|
-| Diego | 9 h | −31 h |
-| Gabriel | 29 h (más 4 h el 8-11, fuera de la semana) | −11 h |
-| Hugo | 10 h | −30 h |
-| Ignacio | 11,3 h | −28,7 h |
-| Joaquín | 15 h | −25 h |
-| Pedro | 8 h | −32 h |
-| **Total** | **82,3 h** | **−157,7 h** |
+| ID | Riesgo | P/I | Mitigación | Disparador | Responsable | Estado |
+|---|---|---|---|---|---|---|
+| R-01 Técnica | Dificultad para integrar React, Supabase, Leaflet y el chat | M/A | Integrar por módulos; Integraciones 1 y 2 (11-11 y 13-11); desde el 20-11, contratos por funcionalidad (`COMO_TRABAJAMOS.md` §1) | Dos tareas críticas bloqueadas más de dos días | Pedro | **15-11 Materializado:** la búsqueda con PostGIS y las reseñas llegaron el 14-11, después de la Integración 2, y sus migraciones aún no están aplicadas en la base de producción (ver R-11). **7-12 Materializado y mitigado:** el plan final (#59, 20-11) reemplazó el trabajo en cadena por contratos: cada integrante publica primero la migración aditiva y el servicio TypeScript, y los demás construyen en paralelo. Los 5 contratos se entregaron entre el 22 y el 27-11, entre 1 día antes y 5 días después de lo planeado (ver `replanificacion.md` §1.1), y las pantallas se construyeron sobre ellos: solicitud en el chat (#127, 1-12, 5 h), denuncias (#135, 5-12, 2 h) y búsqueda por reputación (#143, 4-12, 2 h) |
+| R-02 Datos | Coberturas o coordenadas incorrectas | M/M | Validar comunas; probar referencias conocidas (CI-1) | Dos o más casos de distancia incorrecta | Ignacio y Gabriel | **15-11 Vigilado:** CI-1 compara Haversine y PostGIS en 10 pares de puntos; el primero difiere en 0,111 %. **7-12 Vigilado:** sin hallazgos nuevos en coberturas ni coordenadas. El problema de datos que apareció en la semilla se registra aparte (R-14) |
+| R-03 Validación | No conseguir participantes o reclutar solo estudiantes | M/A | Agendar el 9-11; suplentes | Menos de 5 confirmados el 12-11 | Gabriel | **15-11 Materializado y mitigado:** P1 no respondió y faltaba un maestro; se envió un suplente (P5). Terminaron 7 de 8 invitados (3 maestros y 4 clientes). **7-12 Vigilado para la segunda ronda:** la segunda validación con usuarios (#67) y sus invitaciones (#79) siguen abiertas |
+| R-04 Legal y privacidad | Exposición de cédulas o mensajes | M/A | RLS, buckets privados, borrado al aprobar, TNF-01 | Archivo privado accesible sin autorización | Ignacio | **15-11 Vigilado. 7-12 Vigilado:** desde E3 se cerró la seguridad del repositorio público (#84, 21-11), se tapa el número de documento antes de subir la cédula (#63, PR #132, 5-12, 10 h) y las reglas de solicitudes y reseñas quedaron probadas en la base (#74, PR #144, 4-12, 3,5 h). Pendientes: las pruebas de abuso TA-01 a TA-12 y la seguridad que quedó de E3 (#83) |
+| R-05 Ética e inclusión | Confundir identidad con calidad garantizada | M/A | Señales separadas; preguntar en la validación | Un participante no distingue identidad de certificación | Hugo y Gabriel | **15-11 Materializado:** en la validación, ningún cliente distinguió identidad y certificado, y uno leyó «verificada» como «se filtró su información» (H-03). Acción: texto de ayuda en los sellos. **7-12 Materializado y mitigado:** la ayuda en los sellos (H-03) y el estado de los mensajes (H-04) se fusionaron el 27-11 (#61, PR #120, 2 h). Falta comprobar el efecto en la segunda validación (#67) |
+| R-06 Equipo | Sobrecarga o ausencia de un integrante | M/A | Revisión cruzada; seguimiento diario | Tarea sin avance dos días seguidos | Diego | **15-11 Vigilado. 7-12 Vigilado:** entre el 17-11 y el 5-12 se fusionaron 28 PR a `premain` (sin contar Dependabot): Gabriel 13, Joaquín 5, Diego 3, Ignacio 3, Pedro 3 y Hugo 1; al 7-12 se sumaron PR #142 (Diego, 1,5 h) y PR #147 (Hugo, 12 h, quedando con 2 PR fusionados además de revisar #132, #135 y otros). En S7–S9 se declararon **77,0 h** (159,3 h acumuladas con S6, cerca del 11 % de las 720 h de S7–S9), concentrando Gabriel el **53 %** de las horas declaradas de S7–S9 (40,5 de 77,0 h). Al 7-12 todos los integrantes registran horas declaradas (174,8 h totales en S6–S10) y siguen abiertos los issues de cierre hacia el congelamiento (ver R-15) |
+| R-07 Infraestructura | Caída o pausa de Supabase o Vercel | M/A | Monitor cada 5 min; plan B local para la demo | Disponibilidad < 95 % | Joaquín | **15-11 Vigilado:** 100 % de disponibilidad en los últimos 7 días (UptimeRobot, RNF-4). **7-12 Vigilado:** sin datos nuevos de disponibilidad en el repositorio; el plan B de la demo (#89) sigue abierto |
+| R-08 Terceros y costo | Cuotas o condiciones incompatibles | M/A | Medir cuotas; no activar pagos sin cotizar | Costo previsto > $30.000 al mes | Joaquín | **15-11 Vigilado:** gasto ejecutado $0 (planes gratuitos de Supabase y Vercel). **7-12 Vigilado:** planes gratuitos vigentes sin activación de pagos |
+| R-09 Calendario | E3 adelantada al 17-11 sin código iniciado al 8-11 | A/A | Plan de 8 días con recorte definido (`PLAN_E3.md`) | Integración 2 no lista el 13-11 | Diego | **15-11 Materializado y mitigado:** replanificado el 8-11; la Integración 2 se revisó el 13-11 (Iteración 3). **7-12 Materializado y mitigado:** E3 se entregó el 17-11 sin recortar el flujo. Nuevo desvío: el congelamiento (migraciones de cambio y `premain` → `main`, #88) pasó del viernes 27-11 al 9-12 por acuerdo del equipo (documentado en #139). Las tareas 2, 3 y 4 de Ignacio se atrasaron 3, 9 y 10 días (ver `replanificacion.md` §1.1) |
+| R-10 Negocio | Desintermediación: maestro y cliente se contactan por la plataforma y luego siguen por fuera (observación O2 de E2) | A/M | Reputación y niveles solo se acumulan dentro (RB-2, RB-7, RF-6); sin comisión por trabajo; preguntar en la validación qué haría volver al maestro | Maestros con un solo contacto y sin reseñas al mes de registrarse | Diego | **15-11 Identificado (10-11).** La validación lo refuerza: 6 de 7 participantes consiguen maestros o clientes por recomendación y boca a boca. **7-12 Vigilado:** la reseña ahora exige una solicitud realizada dentro de la plataforma (RB-2 nueva: contrato #115, 24-11, 2 h, y regla #123, 27-11, 4 h) y las reseñas se pueden denunciar (#135, 5-12, 2 h), con lo que la reputación se sigue acumulando solo dentro. Falta volver a preguntar qué haría volver al maestro en la segunda validación (#67) |
+| R-11 Despliegue | Migraciones del repositorio sin aplicar en la base de producción | M/A | Aplicar cada migración al fusionar en `premain` y comprobar con una consulta a `pg_proc` | Una función de `supabase/migrations/` no existe en producción | Ignacio | **15-11 Materializado y mitigado:** faltaban `buscar_maestros` y las funciones de RF-5 (la búsqueda usaba el respaldo en el navegador). Se aplicaron en producción el 15-11 en la noche las migraciones 20261114120000, 20261114180000 y 20261114190000, en una sola transacción; comprobado con llamadas a la API y en la app, que ya usa PostGIS. Acción para E4: aplicar cada migración al fusionarla y dejar registro en el PR. **7-12 Mitigado con registro:** `supabase/README.md` lleva la tabla de migraciones aplicadas en producción (#86, PR #124, 26-11, 2 h); las aditivas de reputación (`20261125000000` y `20261201000000`) ya quedaron aplicadas y comprobadas el 2-12 (#139, columna «Comprobación hecha»). Lo único pendiente son las dos migraciones de cambio (`#123` y `#138`) que se aplican el 9-12 al congelamiento (#88, abierto) |
+| R-12 Despliegue | Una migración que reemplaza una función completa borra un cambio que otra migración ya había hecho en paralelo | M/A | Antes de un `create or replace function`, partir de la definición vigente en `premain` (`db reset` con `premain` actualizado y `pg_get_functiondef`) y probar la regla afectada | Una función cambia de comportamiento tras fusionar una migración que no la tenía como objetivo | Ignacio | **Materializado y mitigado (3-12):** `crear_o_reutilizar_contacto` perdía la vigencia de 90 días de la cédula (#137, Gabriel). La migración `20261124000000` (#123, 27-11, 4 h) reescribió la función partiendo de la versión de `20261114180000` y perdió la condición `identidad_vence_en > now()`, agregada en paralelo por `20261123020000_vigencia_identidad.sql` (#117, Joaquín). Acción: #138 (3-12, 1 h) corrige la función y deja el contacto `abierto` solo con maestros vigentes; se aplica el 9-12 al congelamiento junto con #123 |
+| R-13 Calendario | Un PR sin revisar a tiempo bloquea las tareas que dependen de él | M/M | Revisar los PR asignados dentro del mismo día; avisar en el issue y etiquetar al revisor; si en 3 horas no hay respuesta, avisar en el grupo (`COMO_TRABAJAMOS.md` §3 y §5) | PR sin fusionar tras 2 días | Diego (seguimiento) | **Materializado (24 al 27-11):** el PR de la migración de reseñas (#123, 4 h) tardó 3 días en fusionarse y las pruebas de las reglas en la base, que dependían de ella, no podían partir desde `premain`. Entre el 17-11 y el 5-12, 7 de los 28 PR a `premain` tardaron 3 o 4 días (#115, #120, #123, #127, #128, #132 y #135); la mediana fue de 1 día y 13 se fusionaron el mismo día. Acción: seguimiento de la revisión hasta su aprobación (fusionado el 27-11) y recordatorio de la regla de revisar en el día |
+| R-14 Datos | La semilla de demostración deja datos distintos de los escritos | M/M | Probar las reglas sobre la base cargada con la semilla; revisar rol, comuna y teléfono de las cuentas tras `db reset` | Una cuenta de la semilla con rol, teléfono o comuna distintos de los de `seed.sql` | Ignacio | **Materializado y corregido:** al probar las solicitudes se vio que las 18 cuentas de maestros quedaban con `perfiles.rol = 'cliente'`, y las 38 cuentas de la semilla sin teléfono ni comuna: el trigger de registro crea el perfil antes que la semilla y el `on conflict (id) do nothing` descartaba el `insert` posterior. Acción: `on conflict (id) do update set rol, nombre, telefono, comuna_id` ya está fusionado en `supabase/seed.sql` (línea 191) desde #123 (commit `65b4b74`, 27-11). Solo falta cerrar el issue #122 |
+| R-15 Calidad | Las pruebas de abuso y las pruebas extremo a extremo quedan sin ejecutar al llegar el congelamiento | M/A | Priorizar TA-01 a TA-12 y el recorrido principal en Playwright antes del 9-12 | Pruebas sin avance a 3 días del congelamiento | Hugo | **Mitigado en parte (7-12):** Hugo declaró 3 h en #119 (S8) y fusionó el 7-12 el PR #147 (12 h, cerrando #82) con 5 pruebas extremo a extremo en Playwright y un job E2E en la CI. Siguen pendientes las pruebas de abuso TA-01 a TA-12 y seguridad pendiente de E3 (#83) |
