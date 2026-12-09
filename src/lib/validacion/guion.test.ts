@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  CONSENTIMIENTO,
   correoPrueba,
   estadoTarea,
   guion,
@@ -11,13 +12,13 @@ import {
 } from './guion'
 
 describe('guion de la validación con usuarios', () => {
-  it('el maestro hace solo el registro (T1) y el cliente T2, T3 y T4', () => {
+  it('el maestro hace solo el registro (T1) y el cliente T2, T3, T4 y el pedido (T6)', () => {
     const tareas = (perfil: 'maestro' | 'cliente') =>
       guion(perfil)
         .filter((p) => p.tipo === 'tarea')
         .map((p) => p.clave)
     expect(tareas('maestro')).toEqual(['t1'])
-    expect(tareas('cliente')).toEqual(['t2', 't3', 't4'])
+    expect(tareas('cliente')).toEqual(['t2', 't3', 't4', 't6'])
   })
 
   it('todos terminan con señales (T5), SUS, preguntas finales y cierre', () => {
@@ -48,6 +49,32 @@ describe('guion de la validación con usuarios', () => {
     const pasos = guion('cliente')
     expect(progreso('cliente', pasos[0])).toEqual({ numero: 1, total: pasos.length - 1 })
     expect(progreso('cliente', pasos[pasos.length - 1])).toEqual({ numero: pasos.length - 1, total: pasos.length - 1 })
+  })
+})
+
+describe('segunda validación (E4)', () => {
+  const tarea = (perfil: 'maestro' | 'cliente', id: string) =>
+    guion(perfil).find((p) => p.tipo === 'tarea' && p.clave === id)
+
+  it('el maestro se registra con su RUT y su cédula reales, y el consentimiento lo dice', () => {
+    const t1 = tarea('maestro', 't1')
+    expect(t1).toMatchObject({ tarea: { comprobacion: 'registro_maestro' } })
+    expect(t1 && 'tarea' in t1 && t1.tarea.instruccion).toMatch(/RUT y una foto de su cédula/)
+    expect(CONSENTIMIENTO.maestro.join(' ')).toMatch(/RUT y una foto de su cédula reales/)
+    expect(CONSENTIMIENTO.maestro.join(' ')).toMatch(/borraremos .*su RUT y su cédula/)
+  })
+
+  it('al cliente no se le piden datos reales', () => {
+    expect(CONSENTIMIENTO.cliente.join(' ')).toMatch(/no le pediremos su carnet, su RUT ni su correo real/)
+  })
+
+  it('«Terminé» espera a la base en el registro, la cuenta y el pedido, pero no en buscar ni escribir', () => {
+    expect(tarea('cliente', 't2')).toMatchObject({ tarea: { comprobacion: 'cuenta_cliente' } })
+    expect(tarea('cliente', 't6')).toMatchObject({ tarea: { comprobacion: 'solicitud' } })
+    for (const id of ['t3', 't4']) {
+      const p = tarea('cliente', id)
+      expect(p && 'tarea' in p && p.tarea.comprobacion).toBeUndefined()
+    }
   })
 })
 

@@ -10,8 +10,10 @@ import {
 } from '../../lib/validacion/guion'
 import { tokenValido } from './api'
 import { usePrueba } from './contextoPrueba'
+import { useTareaHecha } from './tareaHecha'
 import {
   AyudaTarea,
+  BotonesFinTarea,
   EvaluacionTarea,
   PasoAntes,
   PasoConsentimiento,
@@ -113,7 +115,7 @@ export default function PaginaPrueba() {
 
       {/* key: cada paso empieza con su formulario vacío. */}
       <div key={paso.clave}>
-        {paso.tipo === 'consentimiento' && <PasoConsentimiento alGuardar={alGuardar} />}
+        {paso.tipo === 'consentimiento' && <PasoConsentimiento perfil={perfil} alGuardar={alGuardar} />}
         {paso.tipo === 'datos' && <PasoDatos alGuardar={alGuardar} />}
         {paso.tipo === 'antes' && <PasoAntes perfil={perfil} alGuardar={alGuardar} />}
         {paso.tipo === 'tarea' && (
@@ -144,6 +146,7 @@ function TareaEnPagina({
   const navegar = useNavigate()
   const { tarea } = paso
   const estado = estadoTarea(tarea.id, respuestas)
+  const hecha = useTareaHecha(tarea, respuestas, estado === 'en_curso')
   const [enviando, setEnviando] = useState(false)
   const [errorAccion, setErrorAccion] = useState<string | null>(null)
 
@@ -182,8 +185,8 @@ function TareaEnPagina({
           {errorAccion}
         </div>
       )}
-      <div className="prueba-acciones">
-        {estado === 'por_comenzar' ? (
+      {estado === 'por_comenzar' ? (
+        <div className="prueba-acciones">
           <button
             type="button"
             className="boton boton-primario"
@@ -193,22 +196,22 @@ function TareaEnPagina({
             <Icono nombre="flecha" tamano={17} />
             Comenzar tarea
           </button>
-        ) : (
-          <>
+        </div>
+      ) : (
+        <>
+          <div className="prueba-acciones">
             <button type="button" className="boton boton-primario" onClick={() => navegar('/')}>
               Volver a la tarea
             </button>
-            <button
-              type="button"
-              className="boton boton-fantasma"
-              disabled={enviando}
-              onClick={() => marcar(`${tarea.id}_fin`)}
-            >
-              Terminé la tarea
-            </button>
-          </>
-        )}
-      </div>
+          </div>
+          <BotonesFinTarea
+            tarea={tarea}
+            hecha={hecha}
+            enviando={enviando}
+            alTerminar={() => marcar(`${tarea.id}_fin`)}
+          />
+        </>
+      )}
     </div>
   )
 }
