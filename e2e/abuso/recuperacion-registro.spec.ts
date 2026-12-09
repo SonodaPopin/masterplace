@@ -90,6 +90,9 @@ test('TA-10: recuperar el progreso del registro de maestro', async ({ page }) =>
       exact: true,
     }).click()
 
+    // La app navega a /ingresar después de cerrar la sesión: si se navega antes, la sesión puede seguir activa.
+    await expect(page).toHaveURL(/\/ingresar/)
+
     await page.goto('/registro/maestro')
 
     await expect(page.getByRole('heading', {
