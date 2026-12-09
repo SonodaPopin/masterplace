@@ -66,8 +66,10 @@ Agrega una fila cada vez que apliques una migración en producción. Las aditiva
 | `20261123000000_denuncias.sql` | 2026-11-22 | Joaquín | Aparece en `supabase_migrations.schema_migrations` (revisado el 2026-11-26) |
 | `20261123010000_rut.sql` | 2026-11-23 | Joaquín | Aparece en `supabase_migrations.schema_migrations` (revisado el 2026-11-26) |
 | `20261123020000_vigencia_identidad.sql` | 2026-11-23 | Joaquín | Aparece en `supabase_migrations.schema_migrations` (revisado el 2026-11-26) |
+| `20261124000000_resena_exige_solicitud.sql` (de cambio) | 2026-11-27 | Joaquín (aplicada el 2026-12-09, congelamiento, después de publicar `main`) | Aparece en `schema_migrations`; el contacto nace `abierto`; trigger `resenas_requiere_solicitud_realizada` activo y el de «servicio confirmado» quitado; sin `resenas_contacto_id_key`; política `resenas_insert_cliente` nueva; las 38 reseñas y los 16 contactos antiguos intactos |
 | `20261125000000_buscar_maestros_reputacion.sql` | 2026-11-27 | Joaquín (aplicada el 2026-12-02) | Aparece en `schema_migrations`; solo queda `buscar_maestros` de 5 parámetros (con `p_orden`); `anon` puede ejecutarla |
 | `20261201000000_estadisticas_resenas_verificados.sql` | 2026-12-02 | Joaquín (aplicada el 2026-12-02, después de la del 25-11) | Aparece en `schema_migrations`; `estadisticas_resenas()` filtra verificada y vigente; 0 filas de maestros no visibles |
+| `20261203000000_contacto_abierto_y_vigente.sql` (de cambio) | 2026-12-03 | Joaquín (aplicada el 2026-12-09, en la misma transacción, después de la del 24-11) | Aparece en `schema_migrations`; `crear_o_reutilizar_contacto` crea el contacto `abierto` y exige `identidad_vence_en > now()`; `authenticated` puede ejecutarla y `anon` no |
 
 La fecha registrada es la de fusión en `premain`, porque producción no guarda la fecha de aplicación.
 
