@@ -41,7 +41,14 @@ select codigo,
 -- Cierre de la segunda validación (E4), después de exportar los resultados. Lo promete el consentimiento del maestro:
 -- se borran sus respuestas, su cuenta de prueba, su RUT y su cédula.
 -- 3. Fotos de cédula que sigan en Storage (las no aprobadas): bucket «cedulas», carpetas de las cuentas de abajo.
--- 4. Cuentas de los participantes de E4 (borra en cascada perfil, maestro, RUT en maestros_privado, cédula y contactos):
+-- 4. Cuentas de los participantes de E4. `auditoria.actor_id` y `mensajes.emisor_id` referencian `perfiles` sin
+--    «on delete», así que antes se suelta la auditoría y se borran sus contactos (en cascada: mensajes, solicitudes y
+--    reseñas). Después, borrar la cuenta borra en cascada perfil, maestro, RUT (maestros_privado) y cédula.
+-- update public.auditoria set actor_id = null
+--  where actor_id in (select id from auth.users where email ~ '^p(1[1-9]|20)@prueba\.masterplace\.cl$');
+-- delete from public.contactos
+--  where cliente_id in (select id from auth.users where email ~ '^p(1[1-9]|20)@prueba\.masterplace\.cl$')
+--     or maestro_id in (select id from auth.users where email ~ '^p(1[1-9]|20)@prueba\.masterplace\.cl$');
 -- delete from auth.users where email ~ '^p(1[1-9]|20)@prueba\.masterplace\.cl$';
 -- 5. Respuestas de E4 (antes, exportar el análisis):
 -- delete from public.validacion_respuestas

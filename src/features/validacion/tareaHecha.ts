@@ -10,6 +10,7 @@ import { usePrueba } from './contextoPrueba'
 // sesión del participante, así que las políticas RLS de siempre bastan: cada uno solo ve lo suyo.
 
 const CADA_MS = 4000
+const MARGEN_RELOJ_MS = 5 * 60 * 1000
 
 async function comprobar(comprobacion: Comprobacion, usuarioId: string, desde: string | null): Promise<boolean> {
   switch (comprobacion) {
@@ -28,9 +29,11 @@ async function comprobar(comprobacion: Comprobacion, usuarioId: string, desde: s
       return !error && data?.rol === 'cliente'
     }
     case 'solicitud': {
-      // Solo cuenta un pedido hecho después de «Comenzar tarea».
+      // Solo cuenta un pedido hecho después de «Comenzar tarea». `desde` es la hora del celular y `creada_en` la de la
+      // base: el margen evita que un reloj adelantado deje la tarea sin poder terminarse.
       let consulta = supabase.from('solicitudes_servicio').select('id').eq('cliente_id', usuarioId).limit(1)
-      if (desde) consulta = consulta.gte('creada_en', desde)
+      const inicio = desde ? Date.parse(desde) : Number.NaN
+      if (!Number.isNaN(inicio)) consulta = consulta.gte('creada_en', new Date(inicio - MARGEN_RELOJ_MS).toISOString())
       const { data, error } = await consulta
       return !error && data.length > 0
     }
