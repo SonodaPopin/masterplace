@@ -63,7 +63,7 @@ avisando en el issue a quien lo usa. Agregar algo opcional no rompe nada.
 | Búsqueda con reputación (columnas nuevas y parámetro de orden de `buscar_maestros`) | Pedro | dom 22 | Gabriel |
 | Denuncias (tabla, funciones y `servicioDenuncias.ts`) | Diego | lun 23 | Gabriel, Hugo |
 
-## 2. Migraciones: cuáles se aplican altiro y cuáles el viernes 27
+## 2. Migraciones: cuáles se aplican altiro y cuáles el miércoles 9-12
 
 Tenemos una sola base de datos (la de producción, la misma de la demo). Por eso las migraciones se separan en dos
 tipos:
@@ -71,7 +71,7 @@ tipos:
 | Tipo | Qué hace | Ejemplo | Cuándo se aplica en producción |
 |---|---|---|---|
 | **Aditiva** | Solo agrega: tablas nuevas, columnas nuevas que aceptan `null`, funciones nuevas | `solicitudes_servicio`, `resenas.solicitud_id`, `denuncias` | **El mismo día que se fusiona en `premain`.** La app publicada no la usa todavía, así que no la afecta |
-| **De cambio** | Cambia cómo funciona algo que ya existe | El contacto vuelve a nacer `abierto`; la reseña exige solicitud realizada | **Solo el viernes 27**, junto con el frontend que la usa |
+| **De cambio** | Cambia cómo funciona algo que ya existe | El contacto vuelve a nacer `abierto`; la reseña exige solicitud realizada | **Solo el miércoles 9-12** (congelamiento), junto con el frontend que la usa |
 
 - Cada migración es un archivo nuevo en `supabase/migrations/` (nunca se edita una ya aplicada).
 - En el título del PR se marca el tipo: `db(solicitudes): tabla y funciones [aditiva]` o `[de cambio]`.

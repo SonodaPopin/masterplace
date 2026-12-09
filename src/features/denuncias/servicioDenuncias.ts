@@ -67,6 +67,21 @@ export async function denunciarResena(resenaId: string, motivo: MotivoDenuncia, 
   if (error) throw new Error(traducirErrorDenuncia(error.message))
 }
 
+export type EstadoDenuncia = 'pendiente' | 'aceptada' | 'descartada'
+
+/**
+ * RF-12: estado de cada reseña que denunció la persona que inició sesión (reseña → estado). Lee la tabla directo:
+ * su RLS (`denuncias_select_propias`) solo deja ver las propias. Sirve para mostrar «En revisión» en vez de otro
+ * botón «Denunciar».
+ */
+export async function misDenuncias(): Promise<Map<string, EstadoDenuncia>> {
+  const { data, error } = await supabase.from('denuncias').select('resena_id, estado')
+  if (error) throw new Error(traducirErrorDenuncia(error.message))
+  return new Map(
+    ((data ?? []) as { resena_id: string; estado: EstadoDenuncia }[]).map((f) => [f.resena_id, f.estado]),
+  )
+}
+
 /** RF-8: denuncias pendientes, de la más antigua a la más reciente. Solo admin. */
 export async function listarDenunciasPendientes(): Promise<DenunciaPendiente[]> {
   const { data, error } = await supabase.rpc('listar_denuncias_pendientes')

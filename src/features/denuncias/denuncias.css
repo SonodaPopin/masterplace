@@ -1,0 +1,54 @@
+/* Denunciar una reseña desde el perfil del maestro (#66) */
+.denuncia-abrir { margin-top: 10px; font-size: 0.9rem; min-height: 44px; }
+.denuncia-aviso {
+  display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0; padding: 4px 10px;
+  border-radius: var(--radio-chico); font-size: 0.87rem; font-weight: 600;
+}
+.denuncia-aviso-pendiente { background: var(--color-aviso-suave); color: var(--color-aviso); }
+.denuncia-aviso-descartada, .denuncia-aviso-aceptada { background: var(--color-fondo); color: var(--color-texto-suave); }
+.denuncia-formulario {
+  display: flex; flex-direction: column; gap: 14px; margin-top: 12px; padding: 16px;
+  border: 1px solid var(--color-borde); border-radius: var(--radio); background: var(--color-fondo);
+}
+.denuncia-titulo { margin: 0; font-weight: 800; }
+.denuncia-titulo:focus { outline: none; }
+.denuncia-titulo:focus-visible { outline: 3px solid var(--color-foco); outline-offset: 2px; }
+.denuncia-formulario .denuncia-ayuda { margin: -8px 0 0; font-size: 0.9rem; color: var(--color-texto-suave); }
+.denuncia-formulario .campo { margin: 0; }
+.denuncia-botones { display: flex; flex-wrap: wrap; gap: 10px; }
+.denuncia-botones .boton { flex: 1 1 160px; }
+.perfil-aviso-denuncias { margin: 0 0 16px; }
+
+/* Pestaña «Denuncias» del panel de moderación */
+.moderacion-pestanas { display: flex; gap: 4px; margin-top: 24px; border-bottom: 1px solid var(--color-borde); }
+.moderacion-pestana {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; margin-bottom: -1px;
+  border: 1px solid transparent; border-radius: var(--radio-chico) var(--radio-chico) 0 0; background: none;
+  font: inherit; font-weight: 700; color: var(--color-texto-suave); cursor: pointer;
+}
+.moderacion-pestana:hover { color: var(--color-texto); background: var(--color-fondo); }
+.moderacion-pestana[aria-selected='true'] {
+  color: var(--color-primario); background: var(--color-superficie); border-color: var(--color-borde);
+  border-bottom-color: var(--color-superficie);
+}
+.moderacion-pestana .moderacion-contador { min-width: 24px; height: 24px; font-size: 0.82rem; }
+.moderacion-panel > .texto-suave:first-child { margin-top: 16px; }
+
+.denuncia-item { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+.denuncia-cabecera { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.denuncia-cabecera strong { font-size: 1.02rem; }
+.denuncia-motivo { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.denuncia-motivo dt { font-size: 0.85rem; color: var(--color-texto-suave); }
+.denuncia-motivo dd { margin: 0; font-weight: 600; }
+.denuncia-motivo .denuncia-detalle { font-weight: 400; white-space: pre-line; overflow-wrap: anywhere; }
+.denuncia-resena {
+  margin: 0; padding: 12px 14px; border-left: 4px solid var(--color-borde-fuerte);
+  border-radius: 0 var(--radio-chico) var(--radio-chico) 0; background: var(--color-fondo);
+}
+.denuncia-resena-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.denuncia-resena-cabecera time { color: var(--color-texto-suave); font-size: 0.9rem; }
+.denuncia-confirmar {
+  display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: var(--radio-chico);
+  background: var(--color-error-suave); border: 1px solid #f3c2bd;
+}
+.denuncia-confirmar p { margin: 0; font-weight: 600; }

@@ -187,7 +187,7 @@ Los reportes de cobertura se generan en formato JSON y se utilizan para publicar
 ## Migraciones
 
 - Aditivas (tablas, columnas que aceptan null, funciones nuevas): se aplican en producción el mismo día que se fusionan en premain. Título del PR con [aditiva].
-- De cambio (cambian el comportamiento de algo existente): solo el viernes 27, junto con el frontend que las usa. Título con [de cambio].
+- De cambio (cambian el comportamiento de algo existente): solo el miércoles 9-12, junto con el frontend que las usa. Título con [de cambio].
 - Nunca se edita una migración ya aplicada; siempre un archivo nuevo. Detalle en docs/equipo/COMO_TRABAJAMOS.md §2.
 
 ## Pruebas antes de abrir un PR

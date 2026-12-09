@@ -31,3 +31,74 @@ jobs:
         uses: davelosert/vitest-coverage-report-action@v2
 
       - run: npm run build
+
+  e2e:
+    name: Pruebas extremo a extremo
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Iniciar Supabase local
+        run: npx --yes supabase@3.4.0 start
+
+      - name: Aplicar migraciones y cargar semilla
+        run: npx --yes supabase@3.4.0 db reset --local
+
+      - name: Configurar entorno E2E
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          variables="$(npx --yes supabase@3.4.0 status -o env)"
+
+          clave="$(printf '%s\n' "$variables" |
+            sed -n 's/^PUBLISHABLE_KEY=//p' |
+            head -n 1 |
+            tr -d '"')"
+
+          if [ -z "$clave" ]; then
+            clave="$(printf '%s\n' "$variables" |
+              sed -n 's/^ANON_KEY=//p' |
+              head -n 1 |
+              tr -d '"')"
+          fi
+
+          if [ -z "$clave" ]; then
+            echo "No se encontró la clave pública de Supabase local."
+            exit 1
+          fi
+
+          printf 'VITE_SUPABASE_URL=http://127.0.0.1:54321\n' > .env.e2e
+          printf 'VITE_SUPABASE_ANON_KEY=%s\n' "$clave" >> .env.e2e
+
+      - name: Ejecutar pruebas E2E
+        run: npm run e2e
+
+      - name: Guardar reporte de Playwright
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Detener Supabase local
+        if: ${{ always() }}
+        run: npx --yes supabase@3.4.0 stop

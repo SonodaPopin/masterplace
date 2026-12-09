@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { Navigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import Icono from '../../components/Icono'
 import ListaResultados from './ListaResultados'
 import './busqueda.css'
@@ -8,7 +8,7 @@ import { buscarComuna, COMUNAS_PILOTO, type ComunaPiloto } from '../../lib/catal
 import { useOficios } from '../../lib/catalogos/oficios'
 import type { Punto } from '../../lib/geo/haversine'
 import { buscarMaestros } from '../../lib/busqueda/buscarMaestros'
-import type { ResultadoBusqueda } from '../../lib/busqueda/resultados'
+import type { OrdenBusqueda, ResultadoBusqueda } from '../../lib/busqueda/resultados'
 import { inicioDelRol } from '../../lib/navegacion/menu'
 
 type OrigenPunto = 'comuna' | 'ubicacion' | 'manual'
@@ -41,7 +41,8 @@ export default function Busqueda() {
 }
 
 // RF-3 · Búsqueda de maestros por oficio, comuna y cercanía. Consulta: Pedro. Mapa, lista y punto: Gabriel.
-// Los filtros viven en la URL (?oficio=1&comuna=8101) para poder compartir o recargar una búsqueda.
+// Los filtros viven en la URL (?oficio=1&comuna=8101&orden=reputacion) para poder compartir o recargar una búsqueda.
+// «Mejor evaluados» ordena por el puntaje de Laplace (CI-2) que calcula buscar_maestros; sin reseñas, al final.
 function BuscadorMaestros() {
   const { usuario } = useSesion()
   const oficios = useOficios()
@@ -50,6 +51,7 @@ function BuscadorMaestros() {
   const comunaUsuario = buscarComuna(Number(usuario?.user_metadata?.comuna_id))
   const comuna: ComunaPiloto = buscarComuna(Number(parametros.get('comuna'))) ?? comunaUsuario ?? COMUNA_POR_DEFECTO
   const oficioId = Number(parametros.get('oficio')) || null
+  const orden: OrdenBusqueda = parametros.get('orden') === 'reputacion' ? 'reputacion' : 'distancia'
 
   const [punto, setPunto] = useState<Punto>({ lat: comuna.lat, lng: comuna.lng })
   const [origenPunto, setOrigenPunto] = useState<OrigenPunto>('comuna')
@@ -77,7 +79,7 @@ function BuscadorMaestros() {
     let activo = true
     setBusqueda((b) => (b.estado === 'listo' ? b : { estado: 'cargando' }))
     const espera = setTimeout(() => {
-      buscarMaestros({ oficioId, comunaId: comuna.id, punto })
+      buscarMaestros({ oficioId, comunaId: comuna.id, punto, orden })
         .then((r) => activo && setBusqueda({ estado: 'listo', ...r }))
         .catch(() => activo && setBusqueda({ estado: 'error' }))
     }, 250)
@@ -85,14 +87,14 @@ function BuscadorMaestros() {
       activo = false
       clearTimeout(espera)
     }
-  }, [oficioId, comuna.id, punto, intento])
+  }, [oficioId, comuna.id, punto, orden, intento])
 
   const resultados = useMemo(() => {
     if (busqueda.estado !== 'listo') return []
     return soloDisponibles ? busqueda.resultados.filter((r) => r.disponible) : busqueda.resultados
   }, [busqueda, soloDisponibles])
 
-  function cambiarFiltro(clave: 'oficio' | 'comuna', valor: string) {
+  function cambiarFiltro(clave: 'oficio' | 'comuna' | 'orden', valor: string) {
     const nuevos = new URLSearchParams(parametros)
     if (valor) nuevos.set(clave, valor)
     else nuevos.delete(clave)
@@ -157,8 +159,18 @@ function BuscadorMaestros() {
           </p>
           <h1 id="titulo-busqueda">Encuentra un maestro cerca de ti</h1>
           <p className="busqueda-bajada">
-            Elige el oficio y tu comuna. Te mostramos quiénes trabajan ahí, del más cercano al más lejano.
+            Elige el oficio y tu comuna. Te mostramos quiénes trabajan ahí, por cercanía o con los mejor evaluados primero.
           </p>
+          {/* H-01: un maestro no encontró dónde inscribirse; el enlace del menú no bastaba. Solo para visitantes. */}
+          {!usuario && (
+            <p className="busqueda-soy-maestro">
+              <span>¿Eres maestro?</span>
+              <Link to="/registro/maestro" className="boton boton-acento">
+                <Icono nombre="herramienta" tamano={18} />
+                Soy maestro: quiero ofrecer mis servicios
+              </Link>
+            </p>
+          )}
         </div>
 
         <form className="filtros" role="search" aria-label="Filtros de búsqueda" onSubmit={(e) => e.preventDefault()}>
@@ -187,6 +199,17 @@ function BuscadorMaestros() {
                   {c.nombre}
                 </option>
               ))}
+            </select>
+          </div>
+          <div className="filtro">
+            <label htmlFor="filtro-orden">Ordenar por</label>
+            <select
+              id="filtro-orden"
+              value={orden}
+              onChange={(e) => cambiarFiltro('orden', e.target.value === 'reputacion' ? 'reputacion' : '')}
+            >
+              <option value="distancia">Más cercanos</option>
+              <option value="reputacion">Mejor evaluados</option>
             </select>
           </div>
           <label className="filtro-casilla">
@@ -258,8 +281,8 @@ function BuscadorMaestros() {
                   <strong>
                     {resultados.length} {resultados.length === 1 ? 'maestro' : 'maestros'}
                   </strong>{' '}
-                  {nombreOficio ? `de ${nombreOficio.toLowerCase()} ` : ''}en {comuna.nombre}, del más cercano al más
-                  lejano
+                  {nombreOficio ? `de ${nombreOficio.toLowerCase()} ` : ''}en {comuna.nombre},{' '}
+                  {orden === 'reputacion' ? 'primero los mejor evaluados' : 'del más cercano al más lejano'}
                 </>
               )}
             </p>

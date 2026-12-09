@@ -3,12 +3,14 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import Icono from '../../components/Icono'
 import { estadoTarea, pasoActual, type Logro } from '../../lib/validacion/guion'
 import { usePrueba } from './contextoPrueba'
-import { AyudaTarea, EvaluacionTarea } from './PasosPrueba'
+import { AyudaTarea, BotonesFinTarea, EvaluacionTarea } from './PasosPrueba'
+import { useTareaHecha } from './tareaHecha'
 import './validacion.css'
 
 // Validación con usuarios · Panel fijo abajo de la pantalla mientras el participante hace una tarea en MasterPlace:
-// muestra la instrucción, el correo y el carnet de prueba, marca el inicio y el fin (tiempo medido) y pregunta
-// «¿Pudo hacerlo?» sin salir de la página. Así no tiene que cambiar de pestaña en el celular.
+// muestra la instrucción y el correo de prueba, marca el inicio y el fin (tiempo medido) y pregunta «¿Pudo hacerlo?»
+// sin salir de la página. Así no tiene que cambiar de pestaña en el celular. En las tareas que se comprueban en la base
+// (registro, cuenta, pedido), «Terminé la tarea» aparece solo cuando la tarea ya quedó hecha.
 export default function PanelPrueba() {
   const { token, participante, guardar } = usePrueba()
   const { pathname } = useLocation()
@@ -22,6 +24,12 @@ export default function PanelPrueba() {
 
   const paso = participante ? pasoActual(participante.perfil, participante.respuestas) : null
   const visible = Boolean(token && participante && paso?.tipo === 'tarea' && !pathname.startsWith('/prueba/'))
+  const tareaActual = visible && paso?.tipo === 'tarea' ? paso.tarea : null
+  const hecha = useTareaHecha(
+    tareaActual,
+    participante?.respuestas ?? {},
+    tareaActual !== null && estadoTarea(tareaActual.id, participante?.respuestas ?? {}) === 'en_curso',
+  )
 
   // Espacio al final de la página para que el panel no tape el contenido.
   useLayoutEffect(() => {
@@ -108,8 +116,8 @@ export default function PanelPrueba() {
                     {errorAccion}
                   </div>
                 )}
-                <div className="prueba-acciones">
-                  {estado === 'por_comenzar' ? (
+                {estado === 'por_comenzar' ? (
+                  <div className="prueba-acciones">
                     <button
                       type="button"
                       className="boton boton-primario"
@@ -119,27 +127,10 @@ export default function PanelPrueba() {
                       <Icono nombre="flecha" tamano={17} />
                       Comenzar tarea
                     </button>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        className="boton boton-primario"
-                        disabled={enviando}
-                        onClick={() => terminar()}
-                      >
-                        Terminé la tarea
-                      </button>
-                      <button
-                        type="button"
-                        className="boton boton-fantasma"
-                        disabled={enviando}
-                        onClick={() => terminar('No pude')}
-                      >
-                        No puedo seguir
-                      </button>
-                    </>
-                  )}
-                </div>
+                  </div>
+                ) : (
+                  <BotonesFinTarea tarea={tarea} hecha={hecha} enviando={enviando} alTerminar={terminar} />
+                )}
               </>
             )}
           </div>

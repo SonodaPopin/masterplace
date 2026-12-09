@@ -143,3 +143,142 @@ Antes de cerrar el plan se revisará que:
 |---|---|---|
 | RF-8 | Moderación de denuncias | Fuera del alcance de E3; previsto para E4 |
 | RF-9 | Edición de perfil y disponibilidad | Fuera del alcance de E3; previsto para E4 |
+
+## Ampliación del plan para E4
+
+Responsable: Hugo.
+Issues: #82 y #83.
+
+### Estrategia de pruebas
+
+En respuesta a la retroalimentación de E3, se amplía la estrategia de pruebas a tres capas complementarias:
+
+| Capa | Herramienta | Propósito |
+|---|---|---|
+| Unitarias | Vitest | Comprobar reglas de negocio, validaciones y funciones aisladas |
+| Extremo a extremo automatizadas | Playwright | Comprobar navegabilidad y flujos completos con navegador y backend real |
+| Abuso | Playwright, Supabase JS y revisión manual | Comprobar restricciones de acceso, entradas inválidas y reglas de negocio ante usos indebidos |
+
+### Alcance del issue #82
+
+| ID | Archivo | Caso asociado | Criterio de aceptación |
+|---|---|---|---|
+| E2E-00 | `smoke.spec.ts` | Inicio de aplicación | La aplicación responde y renderiza su contenido |
+| E2E-01 | `registro-cliente.spec.ts` | TC-01 (cliente) | El cliente puede registrarse, iniciar sesión y cerrarla |
+| E2E-02 | `busqueda.spec.ts` | TC-03 | La búsqueda devuelve los maestros esperados de gasfitería en Hualpén |
+| E2E-03 | `contacto-solicitud-resena.spec.ts` | TC-04 y TC-05 | El cliente contacta, envía un mensaje, solicita un servicio y publica una reseña después de su realización |
+| E2E-04 | `movil.spec.ts` | TC-03, RNF-7 y RNF-8 (parcial) | La búsqueda funciona a 375 px, permite alternar lista y mapa y no presenta desbordamiento horizontal |
+
+### Entorno reproducible
+
+Requisitos:
+
+- Node.js 22 y npm.
+- Docker en funcionamiento.
+- Supabase CLI 3.4.0.
+- Playwright y Chromium.
+- Repositorio con las migraciones y la semilla versionadas.
+
+Instalación:
+
+```bash
+npm ci
+npx playwright install --with-deps chromium
+npx supabase@3.4.0 start
+```
+
+Para obtener un estado inicial reproducible, reiniciar exclusivamente la base local:
+
+```bash
+npx supabase@3.4.0 db reset --local
+```
+
+Este comando elimina los datos de pruebas locales anteriores y vuelve a aplicar las migraciones y la semilla.
+
+Crear un archivo `.env.e2e` con:
+
+```dotenv
+VITE_SUPABASE_URL=http://127.0.0.1:54321
+VITE_SUPABASE_ANON_KEY=<clave pública de Supabase local>
+```
+
+La clave pública se obtiene mediante `npx supabase@3.4.0 status`.
+
+No utilizar claves privadas, `service_role` ni credenciales de producción. El archivo `.env.e2e` está excluido del repositorio.
+
+### Ejecución de pruebas
+
+Suite completa:
+
+```bash
+npm run e2e
+```
+
+Prueba individual:
+
+```bash
+npm run e2e -- e2e/contacto-solicitud-resena.spec.ts
+```
+
+Navegador visible:
+
+```bash
+npm run e2e -- --headed
+```
+
+Comprobación de estabilidad:
+
+```bash
+npm run e2e -- e2e/contacto-solicitud-resena.spec.ts --repeat-each=5
+```
+
+Consultar reporte HTML:
+
+```bash
+npx playwright show-report
+```
+
+Detener el entorno local:
+
+```bash
+npx supabase@3.4.0 stop
+```
+
+### Datos de prueba
+
+Se utiliza la semilla ficticia de Supabase local.
+
+Las pruebas de registro y del flujo principal generan cuentas de cliente diferentes en cada ejecución para evitar conflictos con datos anteriores.
+
+El flujo principal utiliza dos contextos independientes de navegador, uno para el cliente y otro para un maestro ficticio verificado.
+
+La solicitud se crea con una fecha acordada de tres horas antes de la ejecución, permitiendo comprobar la regla que exige esperar al menos dos horas antes de marcar el servicio como realizado.
+
+Las solicitudes y reseñas se crean mediante la interfaz, sin insertar directamente registros en la base de datos.
+
+### Integración continua
+
+El workflow `.github/workflows/ci.yml` incorpora un job independiente `e2e` que:
+
+1. Instala las dependencias del repositorio.
+2. Instala Chromium y sus dependencias.
+3. Inicia Supabase local.
+4. Aplica migraciones y carga la semilla.
+5. Genera `.env.e2e` con la clave pública local.
+6. Ejecuta la suite de Playwright.
+7. Conserva el reporte HTML durante 14 días.
+8. Detiene Supabase local.
+
+El job existente de lint, TypeScript, cobertura y compilación se mantiene sin cambios.
+
+Estado: implementación completada. El job E2E se ejecutó satisfactoriamente en GitHub Actions y fue aprobado por Joaquín durante la revisión del PR #147, integrado el 07-12-2026.
+
+### Alcance del issue #83
+
+Las pruebas de abuso TA-01 a TA-12 se encuentran implementadas y documentadas en `registro_pruebas.md`. Incluyen intentos de acceso indebido, incumplimiento de reglas de negocio, entradas inválidas y navegación por teclado.
+
+Los doce casos obtuvieron resultados satisfactorios en los escenarios evaluados. Las evidencias y limitaciones específicas se conservan en el registro de pruebas.
+
+Las pruebas se ejecutan exclusivamente sobre Supabase local, con cuentas ficticias y sin utilizar credenciales de producción.
+
+La aprobación de estos casos no constituye una auditoría integral de seguridad ni de accesibilidad.

@@ -6,6 +6,24 @@ Responsables: Ignacio (esquema, políticas, semilla) y Joaquín (proyecto y ento
 
 - `migrations/AAAAMMDDHHMMSS_descripcion.sql`: cada cambio es una migración nueva. No editar una migración ya aplicada.
 - `seed.sql`: datos ficticios de desarrollo.
+- `seed_resenas.sql`: 35 reseñas ficticias para 8 maestros de `seed.sql`, escritas por sus clientes ficticios
+  (cada una con su contacto cerrado y su solicitud «realizada»). Sirven para «Mejor evaluados» (CI-2), el perfil y
+  las denuncias. `seed_resenas_borrar.sql` las quita.
+
+## Reseñas de demostración
+
+`seed.sql` no crea reseñas. Para tenerlas, ejecuta `seed_resenas.sql` en el SQL Editor **después** de la semilla:
+
+- **Local:** después de `npx supabase@latest db reset`, en Supabase Studio (<http://127.0.0.1:54323>) → SQL Editor.
+- **Producción:** lo aplica Joaquín en el SQL Editor del panel y lo anota abajo, como una migración.
+
+Se puede ejecutar más de una vez sin duplicar nada. Al final muestra cuántas reseñas tiene cada maestro. Omite las
+reseñas de maestros o clientes que no existan en esa base. Para quitarlas, ejecuta `seed_resenas_borrar.sql`: borra
+solo esas reseñas, con sus contactos, solicitudes y denuncias.
+
+Las reglas de las reseñas (deben venir de una solicitud realizada por el cliente que inició sesión) no se pueden
+cumplir desde el SQL Editor, así que el script las desactiva **solo durante su transacción** y las vuelve a activar.
+Funciona con las reglas anteriores y posteriores a `20261124000000_resena_exige_solicitud.sql`.
 
 ## Aplicar los cambios
 
@@ -27,7 +45,7 @@ npx supabase@latest db push
 
 ## Migraciones aplicadas en producción
 
-Agrega una fila cada vez que apliques una migración en producción. Las aditivas se aplican el mismo día que se fusionan en `premain`; las de cambio, solo el viernes de congelamiento.
+Agrega una fila cada vez que apliques una migración en producción. Las aditivas se aplican el mismo día que se fusionan en `premain`; las de cambio, solo el día del congelamiento (miércoles 9-12).
 
 | Archivo | Fusión en premain | Quién la aplicó | Comprobación hecha |
 |---|---|---|---|
@@ -48,6 +66,8 @@ Agrega una fila cada vez que apliques una migración en producción. Las aditiva
 | `20261123000000_denuncias.sql` | 2026-11-22 | Joaquín | Aparece en `supabase_migrations.schema_migrations` (revisado el 2026-11-26) |
 | `20261123010000_rut.sql` | 2026-11-23 | Joaquín | Aparece en `supabase_migrations.schema_migrations` (revisado el 2026-11-26) |
 | `20261123020000_vigencia_identidad.sql` | 2026-11-23 | Joaquín | Aparece en `supabase_migrations.schema_migrations` (revisado el 2026-11-26) |
+| `20261125000000_buscar_maestros_reputacion.sql` | 2026-11-27 | Joaquín (aplicada el 2026-12-02) | Aparece en `schema_migrations`; solo queda `buscar_maestros` de 5 parámetros (con `p_orden`); `anon` puede ejecutarla |
+| `20261201000000_estadisticas_resenas_verificados.sql` | 2026-12-02 | Joaquín (aplicada el 2026-12-02, después de la del 25-11) | Aparece en `schema_migrations`; `estadisticas_resenas()` filtra verificada y vigente; 0 filas de maestros no visibles |
 
 La fecha registrada es la de fusión en `premain`, porque producción no guarda la fecha de aplicación.
 

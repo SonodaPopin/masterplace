@@ -74,14 +74,14 @@ desintermediación, con probabilidad alta, impacto medio y la mitigación anteri
 ### Observaciones de E3 (presentación oral, 17-11-2026)
 
 Observaciones orales de la profesora tras la presentación de E3, reconstruidas por el equipo. El detalle de cada
-decisión está en `docs/PLAN_FINAL.md` §2 y §3. Estado al 21-11; se actualiza el 29-11.
+decisión está en `docs/PLAN_FINAL.md` §2 y §3. Estado al 03-12.
 
 | # | Observación (resumen) | Qué cambiamos | Evidencia | Estado |
 |---|---|---|---|---|
-| O3 | Usar la fórmula de Laplace para ordenar por reseñas | Se adopta Laplace por estrellas, `L = (n·r + 15)/(n + 5)`: un voto ficticio por cada estrella, es decir, el promedio bayesiano con C = 3 fijo y m = 5. Ordena la búsqueda («Mejor evaluados»); en pantalla se muestra el promedio real con la cantidad de reseñas. Ver Iteración 6 | `docs/ciencias/CI-2_*.md`, `src/lib/reputacion/` | En curso |
-| O4 | Validar el código con un bot en GitHub | Repositorio con reglas de ramas (CI obligatoria y una revisión antes de fusionar), CodeQL, Dependabot y escaneo de secretos | Rulesets y pestaña *Security* del repositorio | Hecho (21-11 |
-| O5 | Planificar en un kanban y hacer seguimiento | Tablero de GitHub Projects: un issue por tarea con responsable, fecha límite, horas estimadas y reales; comentario diario «Hice / Mañana / Me bloquea» en el issue | Tablero del proyecto; `docs/equipo/COMO_TRABAJAMOS.md` §4 | En curso |
-| O6 | Se trabajó «retroactivamente»: cada uno esperaba lo que otro subía a `main` | Contratos primero: la migración aditiva y el archivo de servicio con sus tipos se fusionan antes que las pantallas, y cada uno trabaja en paralelo contra ese contrato (cinco contratos, del 22 al 23-11) | `docs/equipo/COMO_TRABAJAMOS.md` §1; historial de PR | En curso |
+| O3 | Usar la fórmula de Laplace para ordenar por reseñas | Se adopta Laplace por estrellas, `L = (n·r + 15)/(n + 5)`: un voto ficticio por cada estrella, es decir, el promedio bayesiano con C = 3 fijo y m = 5. Ordena la búsqueda («Mejor evaluados»); en pantalla se muestra el promedio real con la cantidad de reseñas. Ver Iteración 6 | `docs/ciencias/CI-2_*.md`, `src/lib/reputacion/`, #143 | Hecho (04-12) |
+| O4 | Validar el código con un bot en GitHub | Repositorio con reglas de ramas (CI obligatoria y una revisión antes de fusionar), CodeQL, Dependabot y escaneo de secretos | Rulesets y pestaña *Security* del repositorio | Hecho (21-11) |
+| O5 | Planificar en un kanban y hacer seguimiento | Tablero de GitHub Projects: un issue por tarea con responsable, fecha límite, horas estimadas y reales; comentario diario «Hice / Mañana / Me bloquea» en el issue | Tablero del proyecto; `docs/equipo/COMO_TRABAJAMOS.md` §4 | Hecho (03-12) |
+| O6 | Se trabajó «retroactivamente»: cada uno esperaba lo que otro subía a `main` | Contratos primero: la migración aditiva y el archivo de servicio con sus tipos se fusionan antes que las pantallas, y cada uno trabaja en paralelo contra ese contrato (cinco contratos, del 22 al 23-11) | `docs/equipo/COMO_TRABAJAMOS.md` §1; historial de PR | Hecho (27-11) |
 | O7 | Solo hay pruebas unitarias; faltan pruebas de navegabilidad y de un usuario que intente superar los límites | Pruebas extremo a extremo con Playwright en la CI y pruebas de abuso documentadas (acceso a `/admin` sin ser admin, reseñar sin servicio realizado, archivos falsos, XSS, textos enormes, sesión expirada, 375 px, solo teclado) | `docs/pruebas/`, job de la CI | En curso |
 | O8 | El manejo de la cédula debería parecerse al de Mercado Público (RUT, número de serie, vigencia) | RUT con dígito verificador y único; el número de documento se tapa en el navegador antes de subir; vigencia de 90 días. Se descarta pedir el número de serie (minimización de datos, Ley 21.719). Ver Iteración 8 | `src/lib/rut/`, migración de RUT y vigencia, registro de maestro | En curso |
 
@@ -239,8 +239,15 @@ parciales o en revisión y 1 pendiente: la Integración 2 no se cumplió ese dí
   Intercambio: con C = 3 un maestro nuevo y bueno parte más abajo que con el promedio global (con 1 reseña de 5, 3,33
   frente a ≈ 4,42). Por eso el valor suavizado solo se usa para **ordenar**; en pantalla se muestra el promedio real
   con la cantidad de reseñas («★ 4,6 · 12 reseñas»).
-- **Efecto verificado:** [PENDIENTE, lo aporta Pedro el 27-11: orden de la búsqueda antes y después con los datos de
-  la semilla, y pruebas de la función.]
+- **Efecto verificado (03-12, `docs/ciencias/CI-2_reputacion.md` §viii):** se comparó `buscar_maestros` ordenando por
+  distancia y por reputación en Concepción (`8101`). En producción, con las reseñas de demostración, 19 de 20
+  maestros cambian de posición: los 7 con reseñas quedan arriba ordenados por Laplace y los 13 sin reseñas al final,
+  por distancia. El maestro con 12 reseñas y promedio 4,75 (L = 4,24) sube del 10.º al 1.º lugar, y una sola reseña de
+  5 (L = 3,33) queda detrás de uno con 3 reseñas y promedio 4,0 (L = 3,38), como se anticipó en el intercambio. En la
+  base local (9 maestros) cambian los 9, y uno con 6 reseñas y promedio 4,50 (L = 3,82) supera a uno con 5 reseñas y
+  4,60 (L = 3,80). Ordenar por reputación no agrega tiempo: unos 48 ms dentro de la base de producción en los dos
+  órdenes, y un p95 de 494 ms en la API con una persona (RNF-2, `docs/pruebas/mediciones_rnf.md`). Pedro hizo la
+  comparación local y Gabriel, la de producción y la medición.
 
 ### Iteración 7 · Solicitud de servicio dentro del chat (20-11-2026)
 
@@ -257,8 +264,12 @@ parciales o en revisión y 1 pendiente: la Integración 2 no se cumplió ese dí
   `revisar_identidad` en la Iteración 2). Cambian RB-2 y RB-7: la reseña exige una solicitud realizada y hay una
   reseña por solicitud, no por contacto, así un cliente que vuelve a contratar al mismo maestro puede reseñar cada
   trabajo.
-- **Efecto verificado:** [PENDIENTE, lo aportan Hugo (pruebas TA-02 a TA-04) e Ignacio (pruebas en la base): no se
-  puede reseñar sin solicitud realizada, ni dos veces, ni marcar «Realizado» antes de tiempo.]
+- **Efecto verificado (04-12, base local):** el script `supabase/snippets/pruebas_solicitudes.sql` (Ignacio, #144;
+  88 comprobaciones, resultado en `docs/pruebas/registro_pruebas.md`) confirma en Supabase local, con la migración del
+  9-12, que no se puede reseñar sin solicitud realizada, con una solicitud ajena, dos veces sobre la misma solicitud ni
+  pasados 30 días, y que no se puede marcar «Realizado» antes de las 2 horas. Las 9 pruebas de
+  `src/lib/solicitudes/reglas.test.ts` comprueban los mismos plazos en las funciones del navegador. [PENDIENTE: las
+  pruebas extremo a extremo de Hugo (TA-02 a TA-04) y comprobarlo en producción después del congelamiento del 9-12.]
 
 ### Iteración 8 · Cédula: RUT, número oculto y vigencia (20-11-2026)
 

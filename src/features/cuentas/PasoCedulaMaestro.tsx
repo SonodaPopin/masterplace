@@ -1,13 +1,11 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import Campo from '../../components/Campo'
 import Icono from '../../components/Icono'
 import { supabase } from '../../lib/supabase'
-import {
-  formatearTamano,
-  mensajeErrorDatos,
-  rutaCedula,
-  TIPOS_CEDULA,
-  validarArchivoCedula,
-} from '../../lib/maestros/validacion'
+import { formatearRut } from '../../lib/rut/rut'
+import { errorRutDesdeBase, prepararRut, rutAlSalir } from '../../lib/maestros/rutMaestro'
+import { faltaEnCedula, mensajeErrorDatos, rutaCedula, type EstadoCedula } from '../../lib/maestros/validacion'
+import CampoCedula from './CampoCedula'
 
 type Props = {
   maestroId: string
@@ -16,52 +14,89 @@ type Props = {
   renovacion?: boolean
 }
 
-// RF-1 · Paso 3 de 3: cédula al bucket privado «cedulas» y fila en `documentos` (estado pendiente).
-// La cédula solo la ven su dueño y un administrador (políticas de Storage), y se borra al aprobarla (RF-2).
+// RF-1 · Paso 3 de 3: RUT en `maestros_privado` (#62) y cédula al bucket privado «cedulas» con su fila en
+// `documentos` (estado pendiente). El RUT y la cédula solo los ven su dueño y un administrador (RLS y Storage);
+// la cédula se borra al aprobarla (RF-2). El RUT va aquí porque `maestros_privado` necesita la fila de `maestros`
+// (paso 2) y porque el administrador lo compara con la cédula. De la cédula solo se sube la imagen con el número de
+// documento tapado que entrega `CampoCedula` (#63); la foto original no sale del navegador.
 export default function PasoCedulaMaestro({ maestroId, alVolver, alTerminar, renovacion = false, }: Props) {
-  const [archivo, setArchivo] = useState<File | null>(null)
-  const [vistaPrevia, setVistaPrevia] = useState<string | null>(null)
+  const [rut, setRut] = useState('')
+  // RUT ya guardado («12345678-5»): si el maestro recarga la página o vuelve, no se le pide de nuevo.
+  const [rutGuardado, setRutGuardado] = useState<string | null>(null)
+  const [cargandoRut, setCargandoRut] = useState(true)
+  const [errorRut, setErrorRut] = useState<string | undefined>()
+  // RUT que rechazó la base (p. ej. duplicado): su error se mantiene al salir del campo mientras no lo cambie.
+  const [rechazoBase, setRechazoBase] = useState<{ rut: string; error: string } | null>(null)
+  const [cedula, setCedula] = useState<EstadoCedula>({ tipo: 'vacia' })
   const [acepta, setAcepta] = useState(false)
-  const [errorArchivo, setErrorArchivo] = useState<string | undefined>()
+  const [errorCedula, setErrorCedula] = useState<string | undefined>()
   const [errorAcepta, setErrorAcepta] = useState<string | undefined>()
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
 
-  // Vista previa local de la imagen (no sale del navegador hasta enviar).
   useEffect(() => {
-    if (!archivo || !archivo.type.startsWith('image/')) {
-      setVistaPrevia(null)
-      return
+    let activo = true
+    supabase
+      .from('maestros_privado')
+      .select('rut')
+      .eq('id', maestroId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!activo) return
+        if (data?.rut) {
+          setRutGuardado(data.rut)
+          setRut(formatearRut(data.rut))
+        }
+        setCargandoRut(false)
+      })
+    return () => {
+      activo = false
     }
-    const url = URL.createObjectURL(archivo)
-    setVistaPrevia(url)
-    return () => URL.revokeObjectURL(url)
-  }, [archivo])
-
-  function elegir(evento: ChangeEvent<HTMLInputElement>) {
-    const elegido = evento.target.files?.[0] ?? null
-    setArchivo(elegido)
-    setErrorArchivo(elegido ? validarArchivoCedula(elegido) : undefined)
-  }
+  }, [maestroId])
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     setErrorGeneral(null)
 
-    const eArchivo = validarArchivoCedula(archivo)
+    const rutListo = prepararRut(rut)
+    const falta = faltaEnCedula(cedula)
     const eAcepta = acepta ? undefined : 'Debes aceptar la revisión de tu cédula para continuar.'
-    setErrorArchivo(eArchivo)
+    setErrorRut(rutListo.ok ? undefined : rutListo.error)
+    setErrorCedula(falta?.error)
     setErrorAcepta(eAcepta)
-    if (eArchivo || eAcepta || !archivo) {
-      document.getElementById(eArchivo ? 'cedula' : 'acepta')?.focus()
+    if (!rutListo.ok || cedula.tipo !== 'lista' || eAcepta) {
+      document.getElementById(!rutListo.ok ? 'rut' : (falta?.campo ?? 'acepta'))?.focus()
       return
     }
 
     setEnviando(true)
-    const ruta = rutaCedula(maestroId, archivo.type)
+
+    // 1. RUT (solo si cambió). Un RUT de otra cuenta lo rechaza el unique de la base (23505).
+    if (rutListo.guardar !== rutGuardado) {
+      const guardado = rutGuardado
+        ? await supabase.from('maestros_privado').update({ rut: rutListo.guardar }).eq('id', maestroId)
+        : await supabase.from('maestros_privado').insert({ id: maestroId, rut: rutListo.guardar })
+      if (guardado.error) {
+        setEnviando(false)
+        const deRut = errorRutDesdeBase(guardado.error)
+        if (deRut) {
+          setErrorRut(deRut)
+          setRechazoBase({ rut: rutListo.guardar, error: deRut })
+          document.getElementById('rut')?.focus()
+        } else {
+          setErrorGeneral(mensajeErrorDatos(guardado.error.message))
+        }
+        return
+      }
+      setRutGuardado(rutListo.guardar)
+    }
+    setRut(rutListo.mostrar)
+
+    // 2. Cédula con el número tapado
+    const ruta = rutaCedula(maestroId)
     const subida = await supabase.storage
       .from('cedulas')
-      .upload(ruta, archivo, { contentType: archivo.type, upsert: false })
+      .upload(ruta, cedula.imagen, { contentType: 'image/jpeg', upsert: false })
     if (subida.error) {
       setEnviando(false)
       setErrorGeneral(mensajeErrorDatos(subida.error.message))
@@ -89,55 +124,44 @@ export default function PasoCedulaMaestro({ maestroId, alVolver, alTerminar, ren
         </span>
       </p>
 
-      <div className={`campo${errorArchivo ? ' campo-con-error' : ''}`}>
-        <span className="campo-etiqueta" id="cedula-etiqueta">
-          {renovacion
-            ? 'Nueva foto o PDF de tu cédula (por delante)'
-            : 'Foto o PDF de la cédula (por delante)'}
-        </span>
-        <label className={`zona-archivo${archivo && !errorArchivo ? ' zona-archivo-lista' : ''}`} htmlFor="cedula">
-          <input
-            id="cedula"
-            name="cedula"
-            type="file"
-            className="solo-lector"
-            accept={TIPOS_CEDULA.join(',')}
-            onChange={elegir}
-            aria-labelledby="cedula-etiqueta"
-            aria-invalid={errorArchivo ? true : undefined}
-            aria-describedby={['cedula-ayuda', errorArchivo && 'cedula-error'].filter(Boolean).join(' ')}
-          />
-          {vistaPrevia ? (
-            <img src={vistaPrevia} alt="" className="zona-archivo-miniatura" />
-          ) : (
-            <span className="zona-archivo-icono" aria-hidden="true">
-              <Icono nombre={archivo ? 'documento' : 'subir'} tamano={26} />
-            </span>
-          )}
-          <span className="zona-archivo-texto">
-            {archivo ? (
-              <>
-                <strong>{archivo.name}</strong>
-                <span>{formatearTamano(archivo.size)} · Toca para cambiarla</span>
-              </>
-            ) : (
-              <>
-                <strong>Toca para elegir el archivo</strong>
-                <span>Desde tu galería, la cámara o tus documentos</span>
-              </>
-            )}
-          </span>
-        </label>
-        <p id="cedula-ayuda" className="campo-ayuda">
-          JPG, PNG o PDF de hasta 5 MB. Que se lean el nombre y el número.
-        </p>
-        {errorArchivo && (
-          <p id="cedula-error" className="campo-error">
-            <Icono nombre="alerta" tamano={16} />
-            {errorArchivo}
-          </p>
-        )}
-      </div>
+      <Campo
+        id="rut"
+        etiqueta="Tu RUT"
+        autoComplete="off"
+        spellCheck={false}
+        placeholder="12.345.678-5"
+        maxLength={14}
+        value={rut}
+        disabled={cargandoRut}
+        onChange={(e) => {
+          setRut(e.target.value)
+          if (errorRut) setErrorRut(undefined)
+        }}
+        onBlur={() => {
+          const { valor, error } = rutAlSalir(rut)
+          const preparado = prepararRut(rut)
+          const sigueRechazado = rechazoBase && preparado.ok && preparado.guardar === rechazoBase.rut
+          setRut(valor)
+          setErrorRut(error ?? (sigueRechazado ? rechazoBase.error : undefined))
+        }}
+        error={errorRut}
+        ayuda={
+          rutGuardado
+            ? 'Ya lo guardamos. Puedes corregirlo si te equivocaste.'
+            : 'Con puntos y guion, o todo junto. Lo comparamos con tu cédula y no aparece en tu perfil.'
+        }
+        required
+      />
+
+      <CampoCedula
+        renovacion={renovacion}
+        error={errorCedula}
+        deshabilitado={enviando}
+        alCambiar={(estado, error) => {
+          setCedula(estado)
+          setErrorCedula(error)
+        }}
+      />
 
       <div className={`campo${errorAcepta ? ' campo-con-error' : ''}`}>
         <label className="opcion opcion-acepta">
