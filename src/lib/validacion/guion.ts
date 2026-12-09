@@ -8,7 +8,8 @@
 
 export type Perfil = 'maestro' | 'cliente'
 export type Respuestas = Record<string, unknown>
-export type IdTarea = 't1' | 't2' | 't3' | 't4'
+// 't5' es la pregunta de señales (no es tarea); la tarea de la solicitud de servicio (E4) es 't6'.
+export type IdTarea = 't1' | 't2' | 't3' | 't4' | 't6'
 
 export const ESCALA_LOGRO = ['Sí, sin problemas', 'Sí, pero me costó', 'No pude', 'No lo intenté'] as const
 export type Logro = (typeof ESCALA_LOGRO)[number]
@@ -17,25 +18,44 @@ export const COMUNAS = ['Concepción', 'Talcahuano', 'Hualpén', 'San Pedro de l
 export const APARATOS = ['Celular', 'Tablet', 'Computador']
 export const USO_2X3 = ['La he usado', 'La conozco, pero no la he usado', 'No la conozco']
 
-export const CONSENTIMIENTO = [
+const PRESENTACION =
   'Somos estudiantes de Ingeniería Civil Informática de la Universidad de Concepción y estamos desarrollando ' +
-    'MasterPlace como proyecto académico. Le pediremos hacer algunas tareas en la página y responder preguntas; toma ' +
-    'unos 10 a 15 minutos. Estamos evaluando la página, no a usted: si algo no resulta, es un problema de la página.',
-  'Participar es voluntario y puede dejar de responder en cualquier momento. Usará un correo y un carnet de prueba ' +
-    'que le damos nosotros: no le pediremos su carnet, su RUT ni su correo real. Esta prueba no registra su nombre ni ' +
-    'su correo real; lo identificamos solo con un código. Guardaremos sus respuestas, cuánto tarda en cada tarea y ' +
-    'las acciones hechas en la página con su cuenta de prueba.',
-  'Los resultados se usarán solo para mejorar el proyecto y presentarlo en la asignatura; las respuestas se ' +
-    'eliminarán al cerrar la evaluación y solo se conservarán resultados anónimos.',
-]
+  'MasterPlace como proyecto académico. Le pediremos hacer algunas tareas en la página y responder preguntas; toma ' +
+  'unos 10 a 15 minutos. Estamos evaluando la página, no a usted: si algo no resulta, es un problema de la página.'
+
+// Segunda validación (E4): el maestro se registra con su RUT y su cédula reales para probar el registro de verdad
+// (RUT, número tapado y vigencia, Iteración 8). El correo sigue siendo de prueba. El cliente no entrega datos reales.
+export const CONSENTIMIENTO: Record<Perfil, string[]> = {
+  maestro: [
+    PRESENTACION,
+    'Participar es voluntario y puede dejar de responder en cualquier momento. Se registrará con un correo de prueba ' +
+      'que le damos nosotros, pero con su RUT y una foto de su cédula reales, como lo haría un maestro de verdad. ' +
+      'Antes de enviar la foto, la página le pide tapar el número de documento. Su RUT y su cédula no se publican: ' +
+      'solo los ve el integrante del equipo que revisa las identidades. La foto se borra al aprobarla o, a más ' +
+      'tardar, al cerrar la evaluación. Esta ' +
+      'prueba no registra su nombre ni su correo real; lo identificamos solo con un código. Guardaremos sus ' +
+      'respuestas, cuánto tarda en cada tarea y las acciones hechas en la página con su cuenta de prueba.',
+    'Los resultados se usarán solo para mejorar el proyecto y presentarlo en la asignatura. Al cerrar la evaluación ' +
+      'borraremos sus respuestas, su cuenta de prueba, su RUT y su cédula, y solo se conservarán resultados anónimos.',
+  ],
+  cliente: [
+    PRESENTACION,
+    'Participar es voluntario y puede dejar de responder en cualquier momento. Usará un correo de prueba que le ' +
+      'damos nosotros: no le pediremos su carnet, su RUT ni su correo real. Esta prueba no registra su nombre ni su ' +
+      'correo real; lo identificamos solo con un código. Guardaremos sus respuestas, cuánto tarda en cada tarea y las ' +
+      'acciones hechas en la página con su cuenta de prueba.',
+    'Los resultados se usarán solo para mejorar el proyecto y presentarlo en la asignatura; las respuestas se ' +
+      'eliminarán al cerrar la evaluación y solo se conservarán resultados anónimos.',
+  ],
+}
 
 export const PREGUNTA_ANTES: Record<Perfil, string> = {
   maestro: 'Antes de empezar: ¿cómo consigue clientes nuevos hoy?',
   cliente: 'Antes de empezar: cuéntenos la última vez que buscó un maestro. ¿Cómo lo encontró y qué le preocupaba?',
 }
 
-// Solo las marcas que el participante ve: las reseñas (RF-5) aún no existen, así que no se pregunta por ellas aquí.
-// Su importancia para elegir se recoge igual en A2.
+// Solo las marcas de identidad y oficio, con el mismo texto que en E3 para comparar V3 (las reseñas no existían
+// entonces). Su importancia para elegir se recoge igual en A2.
 export const PREGUNTA_SENALES =
   'En la página, los perfiles muestran marcas como "Identidad verificada" y "Certificado". ' +
   'Explique con sus palabras qué significa cada una.'
@@ -71,8 +91,29 @@ export type Tarea = {
   instruccion: string
   /** Pregunta abierta obligatoria después de la tarea (T3). */
   preguntaExtra?: string
-  /** Muestra el enlace al carnet de prueba (T1). */
-  carnet?: boolean
+  /**
+   * Qué tiene que existir en la base para dar la tarea por hecha. Mientras no exista, la guía no muestra «Terminé la
+   * tarea» (solo «No puedo seguir»): en E3 hubo quien lo tocó antes de terminar el registro (H-02, H-06).
+   */
+  comprobacion?: Comprobacion
+}
+
+export type Comprobacion = 'registro_maestro' | 'cuenta_cliente' | 'solicitud'
+
+/** Lo que ve el participante mientras la página aún no detecta la tarea hecha, y cuando ya la detectó. */
+export const TEXTO_COMPROBACION: Record<Comprobacion, { esperando: string; hecha: string }> = {
+  registro_maestro: {
+    esperando: 'Cuando envíe su RUT y la foto de su cédula (el último paso del registro), aquí aparecerá el botón para seguir.',
+    hecha: 'Listo: su registro quedó enviado y pendiente de verificación.',
+  },
+  cuenta_cliente: {
+    esperando: 'Cuando su cuenta esté creada y haya entrado con ella, aquí aparecerá el botón para seguir.',
+    hecha: 'Listo: su cuenta de cliente quedó creada.',
+  },
+  solicitud: {
+    esperando: 'Cuando el pedido quede registrado en la página, aquí aparecerá el botón para seguir.',
+    hecha: 'Listo: su pedido quedó registrado.',
+  },
 }
 
 const TERMINAR = ' Cuando termine, toque «Terminé la tarea».'
@@ -84,13 +125,18 @@ const TAREAS: Record<Perfil, Tarea[]> = {
       titulo: 'Registrarse',
       instruccion:
         'Imagine que quiere ofrecer sus servicios en esta página. Regístrese como maestro con su correo de prueba, ' +
-        'su oficio, las comunas donde trabaja y la imagen del carnet de prueba.' +
+        'su oficio, las comunas donde trabaja, su RUT y una foto de su cédula.' +
         TERMINAR,
-      carnet: true,
+      comprobacion: 'registro_maestro',
     },
   ],
   cliente: [
-    { id: 't2', titulo: 'Crear su cuenta', instruccion: 'Cree una cuenta de cliente con su correo de prueba.' + TERMINAR },
+    {
+      id: 't2',
+      titulo: 'Crear su cuenta',
+      instruccion: 'Cree una cuenta de cliente con su correo de prueba.' + TERMINAR,
+      comprobacion: 'cuenta_cliente',
+    },
     {
       id: 't3',
       titulo: 'Buscar un maestro',
@@ -102,6 +148,15 @@ const TAREAS: Record<Perfil, Tarea[]> = {
       id: 't4',
       titulo: 'Contactar al maestro',
       instruccion: 'Escríbale a ese maestro para preguntarle si puede ir mañana.' + TERMINAR,
+    },
+    {
+      id: 't6',
+      titulo: 'Pedir el servicio',
+      instruccion:
+        'Imagine que el maestro le respondió que sí puede ir mañana. Deje registrado en la página qué trabajo le pide ' +
+        'y para cuándo.' +
+        TERMINAR,
+      comprobacion: 'solicitud',
     },
   ],
 }

@@ -55,3 +55,9 @@
 }
 .panel-prueba-titulo { margin: 2px 0 0; font-size: 1rem; font-weight: 800; }
 .panel-prueba-instruccion { margin: 0; font-weight: 600; }
+
+/* Aviso de la tarea: qué falta para seguir y, cuando la base la confirma, que quedó hecha. */
+.prueba-estado {
+  display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 0.92rem; color: var(--color-texto-suave);
+}
+.prueba-estado-lista { color: var(--color-texto); font-weight: 600; }

@@ -12,6 +12,7 @@ import {
   PREGUNTA_ANTES,
   PREGUNTA_SENALES,
   SENALES_A2,
+  TEXTO_COMPROBACION,
   USO_2X3,
   correoPrueba,
   puntajeSus,
@@ -156,11 +157,11 @@ const OBLIGATORIA = 'Esta pregunta es obligatoria.'
 
 // --- Consentimiento ---------------------------------------------------------------------------
 
-export function PasoConsentimiento({ alGuardar }: { alGuardar: AlGuardar }) {
+export function PasoConsentimiento({ perfil, alGuardar }: { perfil: Perfil; alGuardar: AlGuardar }) {
   const { enviando, errorEnvio, enviar } = useEnvio(alGuardar)
   return (
     <div className="prueba-tarjeta">
-      {CONSENTIMIENTO.map((parrafo) => (
+      {CONSENTIMIENTO[perfil].map((parrafo) => (
         <p key={parrafo.slice(0, 24)}>{parrafo}</p>
       ))}
       <ErrorEnvio texto={errorEnvio} />
@@ -279,7 +280,7 @@ export function PasoSenales({ alGuardar }: { alGuardar: AlGuardar }) {
 
 // --- Tareas -------------------------------------------------------------------------------------
 
-/** Lo que el participante necesita a mano para la tarea: su correo de prueba y, en T1, el carnet de prueba. */
+/** Lo que el participante necesita a mano para la tarea: su correo de prueba (T1 y T2). */
 export function AyudaTarea({ tarea, codigo }: { tarea: Tarea; codigo: string }) {
   const correo = correoPrueba(codigo)
   const [copiado, setCopiado] = useState(false)
@@ -295,35 +296,60 @@ export function AyudaTarea({ tarea, codigo }: { tarea: Tarea; codigo: string }) 
     }
   }
 
-  if (!pideCorreo && !tarea.carnet) return null
+  if (!pideCorreo) return null
   return (
     <ul className="prueba-ayuda">
-      {pideCorreo && (
-        <li>
-          <Icono nombre="correo" tamano={18} />
-          <span>
-            Correo de prueba: <strong className="prueba-correo">{correo}</strong>. La contraseña la elige usted.
-          </span>
-          <button type="button" className="boton boton-fantasma boton-chico" onClick={copiar}>
-            {copiado ? 'Copiado' : 'Copiar'}
-          </button>
-          <span className="solo-lector" aria-live="polite">
-            {copiado ? 'Correo copiado' : ''}
-          </span>
-        </li>
-      )}
-      {tarea.carnet && (
-        <li>
-          <Icono nombre="documento" tamano={18} />
-          <span>
-            Carnet de prueba (dice «DOCUMENTO FICTICIO SIN VALIDEZ»): descárguelo y súbalo cuando la página lo pida.
-          </span>
-          <a className="boton boton-fantasma boton-chico" href="/carnet_prueba.png" download="carnet_prueba.png">
-            Descargar
-          </a>
-        </li>
-      )}
+      <li>
+        <Icono nombre="correo" tamano={18} />
+        <span>
+          Correo de prueba: <strong className="prueba-correo">{correo}</strong>. La contraseña la elige usted.
+        </span>
+        <button type="button" className="boton boton-fantasma boton-chico" onClick={copiar}>
+          {copiado ? 'Copiado' : 'Copiar'}
+        </button>
+        <span className="solo-lector" aria-live="polite">
+          {copiado ? 'Correo copiado' : ''}
+        </span>
+      </li>
     </ul>
+  )
+}
+
+/**
+ * Botones para cerrar una tarea en curso. Si la tarea se comprueba en la base (`hecha` no es null), «Terminé la tarea»
+ * aparece solo cuando ya quedó hecha; antes se explica qué falta. «No puedo seguir» está siempre.
+ */
+export function BotonesFinTarea({
+  tarea,
+  hecha,
+  enviando,
+  alTerminar,
+}: {
+  tarea: Tarea
+  hecha: boolean | null
+  enviando: boolean
+  alTerminar: (logro?: Logro) => void
+}) {
+  const texto = tarea.comprobacion ? TEXTO_COMPROBACION[tarea.comprobacion] : null
+  return (
+    <>
+      {texto && (
+        <p className={hecha ? 'prueba-estado prueba-estado-lista' : 'prueba-estado'} role="status">
+          {hecha && <Icono nombre="escudo" tamano={17} />}
+          {hecha ? texto.hecha : texto.esperando}
+        </p>
+      )}
+      <div className="prueba-acciones">
+        {hecha !== false && (
+          <button type="button" className="boton boton-primario" disabled={enviando} onClick={() => alTerminar()}>
+            Terminé la tarea
+          </button>
+        )}
+        <button type="button" className="boton boton-fantasma" disabled={enviando} onClick={() => alTerminar('No pude')}>
+          No puedo seguir
+        </button>
+      </div>
+    </>
   )
 }
 
