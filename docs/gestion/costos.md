@@ -19,6 +19,8 @@ Responsable: Joaquín. Insumo de R3-C6 ("costo estimado versus ejecutado con des
 |---|---|---|---|
 | Horas-persona a la fecha (S6, 9 al 15-11) | 240 h | 82,3 h | `registro_horas.md` (confirmadas por cada integrante) |
 | Valor ($5.000 por hora) | $1.200.000 | $411.500 | |
+| Horas-persona S6–S10 (9-11 al 9-12, congelamiento) | 1.200 h | 190,1 h | `replanificacion.md` §2.2 (horas declaradas en los PR) |
+| Valor S6–S10 ($5.000 por hora) | $6.000.000 | $950.500 | |
 
 ## Desviaciones y causa
 
@@ -28,3 +30,5 @@ Responsable: Joaquín. Insumo de R3-C6 ("costo estimado versus ejecutado con des
 - **Esfuerzo (−157,7 h en la semana 6):** la implementación empezó el 9-11 y no el 12-10, como indicaba la Gantt de E1
   (R-09), así que la semana 6 fue la primera de desarrollo. El registro, confirmado por cada integrante, no incluye
   reuniones ni estudio sin entregable.
+  Al congelamiento (9-12) se registran 190,1 h frente a 1.200 h estimadas para S6–S10 (−1.009,9 h; 15,8 %). Desde
+  S7 el registro cuenta solo las horas declaradas en los PR.
