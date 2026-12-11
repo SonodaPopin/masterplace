@@ -3,7 +3,7 @@
 Insumo de R3-C6 (10 %): *"costo estimado versus ejecutado, riesgos materializados y plan de las semanas restantes"*.
 Responsable: Diego, con los costos de Joaquín (`costos.md`) y las horas de todos (`registro_horas.md`).
 
-> Actualizado el 7-12 (corte de la evidencia del repositorio al 7-12, incluyendo `#142` y `#147`; congelamiento el 9-12). Las horas de §2.2 se actualizaron al 9-12 (congelamiento), con los PR fusionados hasta esa fecha.
+> Actualizado el 7-12 (corte de la evidencia del repositorio al 7-12, incluyendo `#142` y `#147`; congelamiento el 9-12). Las horas de §2.2 se actualizaron al 10-12, con los PR fusionados hasta esa fecha (incluido #158, plan B de la demo).
 > Las secciones conservan lo registrado al 15-11 y agregan lo ocurrido desde E3; las partes nuevas llevan su fecha.
 > Los PR y los issues se citan como `#n`. Pendiente: costos actualizados y fechas de E4 y E5.
 
@@ -54,31 +54,31 @@ y 40 h por persona.
 Valor a $5.000 por hora: estimado $1.200.000 por semana; ejecutado en S6 $411.500 (82,3 h, confirmadas por cada
 integrante).
 
-### 2.2 Semanas 7 a 9 (16-11 al 5-12) y corte al 9-12
+### 2.2 Semanas 7 a 9 (16-11 al 5-12) y corte al 10-12
 
 Al revisar todos los PR fusionados a `premain` entre el 17-11 y el 5-12 (incluidos aquellos con formatos distintos a `Horas: N`, como `#117` «5 horas», `#119` «Domingo 22: 1, Lunes 23: 2» y `#144` «3:30»), el total registrado de **S7–S9** es de **77,0 h** ($385.000), lo que lleva el acumulado **S6–S9** a **159,3 h** ($796.500; diferencia de **−800,7 h** respecto a las 960 h estimadas en 4 semanas).
 
-Al mover el corte al **9-12** (congelamiento), se incorporan en S10: `#142` (Diego: 1,5 h), `#147` (Hugo: 12,0 h) y los PR fusionados del 7 al 9-12: `#149` (Ignacio: 5,0 h; cierra `#75`, cuyas 2 h ya se contaban al 7-12), `#150` (Diego: 0,25 h), `#152` (Hugo: 5,0 h), `#153` (Gabriel: 2,0 h), `#155`, `#156` y `#157` (Joaquín: 0,5 + 4 + 0,5 h). `#154` se cerró sin fusionar (lo reemplazó `#156`) y no se cuenta. El acumulado llega a **190,1 h** (**$950.500** ejecutados frente a $6.000.000 estimados en 5 semanas; diferencia de **−1.009,9 h**).
+Al mover el corte al **10-12**, se incorporan en S10: `#142` (Diego: 1,5 h), `#147` (Hugo: 12,0 h) y los PR fusionados del 7 al 10-12: `#149` (Ignacio: 5,0 h; cierra `#75`, cuyas 2 h ya se contaban al 7-12), `#150` (Diego: 0,25 h), `#152` (Hugo: 5,0 h), `#153` (Gabriel: 2,0 h), `#155`, `#156`, `#157` y `#158` (Joaquín: 0,5 + 4 + 0,5 + 5 h; `#158` es el plan B de la demo y cierra `#89`). `#154` se cerró sin fusionar (lo reemplazó `#156`) y no se cuenta. El acumulado llega a **195,1 h** (**$975.500** ejecutados frente a $6.000.000 estimados en 5 semanas; diferencia de **−1.004,9 h**).
 
-| Integrante | S6 | S7–S9 | **Total S6–S9** | Dif. vs 160 h (S6–S9) | S10 *(al 9-12)* | **Total S6–S10** | PR con horas declaradas (S7–S10) |
+| Integrante | S6 | S7–S9 | **Total S6–S9** | Dif. vs 160 h (S6–S9) | S10 *(al 10-12)* | **Total S6–S10** | PR con horas declaradas (S7–S10) |
 |---|---|---|---|---|---|---|---|
 | Diego (`diegoOgh`) | 9,0 h | 3,0 h | **12,0 h** | −148,0 h | 1,8 h | **13,8 h** | `#113` (2), `#114` (0,5), `#129` (0,5), `#142` (1,5), `#150` (0,25) |
 | Gabriel (`G6B0`) | 29,0 h | 40,5 h | **69,5 h** | −90,5 h | 2,0 h | **71,5 h** | `#105` (0,3), `#111` (0,2), `#120` (2), `#127` (5), `#128` (5), `#132` (10), `#133` (10), `#135` (2), `#136` (2), `#138` (1), `#140` (0,5), `#141` (0,5), `#143` (2), `#153` (2) |
 | Hugo (`MalyZyndra`) | 10,0 h | 3,0 h | **13,0 h** | −147,0 h | 17,0 h | **30,0 h** | `#119` (3), `#147` (12), `#152` (5) |
 | Ignacio (`igbarria1314`) | 11,3 h | 9,5 h | **20,8 h** | −139,2 h | 5,0 h | **25,8 h** | `#115` (2), `#123` (4), `#144` (3,5), `#149` (5; cierra `#75`) |
-| Joaquín (`SonodaPopin`) | 15,0 h | 8,0 h | **23,0 h** | −137,0 h | 5,0 h | **28,0 h** | `#117` (5), `#124` (2), `#139` (1), `#155` (0,5), `#156` (4), `#157` (0,5) |
+| Joaquín (`SonodaPopin`) | 15,0 h | 8,0 h | **23,0 h** | −137,0 h | 10,0 h | **33,0 h** | `#117` (5), `#124` (2), `#139` (1), `#155` (0,5), `#156` (4), `#157` (0,5) |
 | Pedro (`ChileProtogen`) | 8,0 h | 13,0 h | **21,0 h** | −139,0 h | 0,0 h | **21,0 h** | `#126` (4), `#134` (7), `#140` (2) |
-| **Total equipo** | **82,3 h** | **77,0 h** | **159,3 h** | **−800,7 h** | **30,8 h** | **190,1 h** | **Todos los integrantes registraron horas en S7–S10** |
+| **Total equipo** | **82,3 h** | **77,0 h** | **159,3 h** | **−800,7 h** | **35,8 h** | **195,1 h** | **Todos los integrantes registraron horas en S7–S10** |
 
 Valor a $5.000 por hora:
 * **S6–S9 (corte 5-12):** estimado $4.800.000 (960 h); ejecutado **$796.500** (159,3 h = $411.500 en S6 + $385.000 en S7–S9).
-* **S6–S10 (corte 9-12):** estimado $6.000.000 (1.200 h); ejecutado **$950.500** (190,1 h).
+* **S6–S10 (corte 10-12):** estimado $6.000.000 (1.200 h); ejecutado **$975.500** (195,1 h).
 
 **Lectura:** el plan se hace con jornada completa, 40 h semanales por persona (240 h de equipo), tal como pidió
 la profesora en la observación O1 de E2: es el esfuerzo que exige un proyecto real de este tamaño. Lo registrado
 en S6–S9 (159,3 h) representa cerca del 16,6 % de las 960 h planificadas para las 4 semanas de desarrollo (y ~11 %
 de las 720 h teóricas de S7–S9), debido a que el registro contabiliza solo trabajo con entregable en PR (sin reuniones,
-gestión ni estudio) y a la carga académica paralela. Al congelamiento (9-12), las 190,1 h equivalen al 15,8 % de las
+gestión ni estudio) y a la carga académica paralela. Al congelamiento (10-12), las 195,1 h equivalen al 16.3 % de las
 1.200 h de S6–S10, y todos los integrantes cuentan con horas declaradas.
 
 ## 3. Riesgos materializados
