@@ -3,7 +3,7 @@
 Insumo de R3-C6 (10 %): *"costo estimado versus ejecutado, riesgos materializados y plan de las semanas restantes"*.
 Responsable: Diego, con los costos de Joaquín (`costos.md`) y las horas de todos (`registro_horas.md`).
 
-> Actualizado el 7-12 (corte de la evidencia del repositorio al 7-12, incluyendo `#142` y `#147`; congelamiento el 9-12).
+> Actualizado el 7-12 (corte de la evidencia del repositorio al 7-12, incluyendo `#142` y `#147`; congelamiento el 9-12). Las horas de §2.2 se actualizaron al 9-12 (congelamiento), con los PR fusionados hasta esa fecha.
 > Las secciones conservan lo registrado al 15-11 y agregan lo ocurrido desde E3; las partes nuevas llevan su fecha.
 > Los PR y los issues se citan como `#n`. Pendiente: costos actualizados y fechas de E4 y E5.
 
@@ -29,7 +29,7 @@ Responsable: Diego, con los costos de Joaquín (`costos.md`) y las horas de todo
 | Contrato de búsqueda con reputación (Pedro) | dom 22-11 | 27-11 | +5 días | #68 y #70, PR #126 (4 h) |
 | La reseña exige una solicitud realizada, migración de cambio (Ignacio) | mar 24-11, para aplicar el vie 27-11 | PR fusionado el 27-11; aplicación en producción al congelamiento | +3 días en la fusión | #73 (abierto), PR #123 (4 h; 3 días en revisión) |
 | Pruebas de las reglas de la solicitud en la base (Ignacio) | mié 25-11 | 4-12 | +9 días | #74, PR #144 (3,5 h) |
-| Riesgos y replanificación (Ignacio) | vie 27-11 | 7-12 | +10 días | #75 (2 h; `riesgos.md`, `replanificacion.md`) |
+| Riesgos y replanificación (Ignacio) | vie 27-11 | 7-12 | +10 días | #75 (PR #149: 5 h; `riesgos.md`, `replanificacion.md`) |
 
 Faltan las fechas del plan de las tareas funcionales de Gabriel y de las demás tareas de Pedro, Hugo, Joaquín y
 Diego (están en sus archivos de tareas): completar la columna «Plan» con ellas antes de entregar.
@@ -54,32 +54,32 @@ y 40 h por persona.
 Valor a $5.000 por hora: estimado $1.200.000 por semana; ejecutado en S6 $411.500 (82,3 h, confirmadas por cada
 integrante).
 
-### 2.2 Semanas 7 a 9 (16-11 al 5-12) y corte al 7-12
+### 2.2 Semanas 7 a 9 (16-11 al 5-12) y corte al 9-12
 
 Al revisar todos los PR fusionados a `premain` entre el 17-11 y el 5-12 (incluidos aquellos con formatos distintos a `Horas: N`, como `#117` «5 horas», `#119` «Domingo 22: 1, Lunes 23: 2» y `#144` «3:30»), el total registrado de **S7–S9** es de **77,0 h** ($385.000), lo que lleva el acumulado **S6–S9** a **159,3 h** ($796.500; diferencia de **−800,7 h** respecto a las 960 h estimadas en 4 semanas).
 
-Al mover el corte al **7-12**, se incorporan además en S10: `#142` (Diego: 1,5 h), `#147` (Hugo: 12,0 h) y la actualización de `#75` (Ignacio: 2,0 h), alcanzando **174,8 h** acumuladas (**$874.000** ejecutados frente a $6.000.000 estimados en 5 semanas; diferencia de **−1.025,2 h**).
+Al mover el corte al **9-12** (congelamiento), se incorporan en S10: `#142` (Diego: 1,5 h), `#147` (Hugo: 12,0 h) y los PR fusionados del 7 al 9-12: `#149` (Ignacio: 5,0 h; cierra `#75`, cuyas 2 h ya se contaban al 7-12), `#150` (Diego: 0,25 h), `#152` (Hugo: 5,0 h), `#153` (Gabriel: 2,0 h), `#155`, `#156` y `#157` (Joaquín: 0,5 + 4 + 0,5 h). `#154` se cerró sin fusionar (lo reemplazó `#156`) y no se cuenta. El acumulado llega a **190,1 h** (**$950.500** ejecutados frente a $6.000.000 estimados en 5 semanas; diferencia de **−1.009,9 h**).
 
-| Integrante | S6 | S7–S9 | **Total S6–S9** | Dif. vs 160 h (S6–S9) | S10 *(al 7-12)* | **Total S6–S10** | PR con horas declaradas (S7–S10) |
+| Integrante | S6 | S7–S9 | **Total S6–S9** | Dif. vs 160 h (S6–S9) | S10 *(al 9-12)* | **Total S6–S10** | PR con horas declaradas (S7–S10) |
 |---|---|---|---|---|---|---|---|
-| Diego (`diegoOgh`) | 9,0 h | 3,0 h | **12,0 h** | −148,0 h | 1,5 h | **13,5 h** | `#113` (2), `#114` (0,5), `#129` (0,5), `#142` (1,5) |
-| Gabriel (`G6B0`) | 29,0 h | 40,5 h | **69,5 h** | −90,5 h | 0,0 h | **69,5 h** | `#105` (0,3), `#111` (0,2), `#120` (2), `#127` (5), `#128` (5), `#132` (10), `#133` (10), `#135` (2), `#136` (2), `#138` (1), `#140` (0,5), `#141` (0,5), `#143` (2) |
-| Hugo (`MalyZyndra`) | 10,0 h | 3,0 h | **13,0 h** | −147,0 h | 12,0 h | **25,0 h** | `#119` (3), `#147` (12) |
-| Ignacio (`igbarria1314`) | 11,3 h | 9,5 h | **20,8 h** | −139,2 h | 2,0 h | **22,8 h** | `#115` (2), `#123` (4), `#144` (3,5), `#75` (2) |
-| Joaquín (`SonodaPopin`) | 15,0 h | 8,0 h | **23,0 h** | −137,0 h | 0,0 h | **23,0 h** | `#117` (5), `#124` (2), `#139` (1) |
+| Diego (`diegoOgh`) | 9,0 h | 3,0 h | **12,0 h** | −148,0 h | 1,8 h | **13,8 h** | `#113` (2), `#114` (0,5), `#129` (0,5), `#142` (1,5), `#150` (0,25) |
+| Gabriel (`G6B0`) | 29,0 h | 40,5 h | **69,5 h** | −90,5 h | 2,0 h | **71,5 h** | `#105` (0,3), `#111` (0,2), `#120` (2), `#127` (5), `#128` (5), `#132` (10), `#133` (10), `#135` (2), `#136` (2), `#138` (1), `#140` (0,5), `#141` (0,5), `#143` (2), `#153` (2) |
+| Hugo (`MalyZyndra`) | 10,0 h | 3,0 h | **13,0 h** | −147,0 h | 17,0 h | **30,0 h** | `#119` (3), `#147` (12), `#152` (5) |
+| Ignacio (`igbarria1314`) | 11,3 h | 9,5 h | **20,8 h** | −139,2 h | 5,0 h | **25,8 h** | `#115` (2), `#123` (4), `#144` (3,5), `#149` (5; cierra `#75`) |
+| Joaquín (`SonodaPopin`) | 15,0 h | 8,0 h | **23,0 h** | −137,0 h | 5,0 h | **28,0 h** | `#117` (5), `#124` (2), `#139` (1), `#155` (0,5), `#156` (4), `#157` (0,5) |
 | Pedro (`ChileProtogen`) | 8,0 h | 13,0 h | **21,0 h** | −139,0 h | 0,0 h | **21,0 h** | `#126` (4), `#134` (7), `#140` (2) |
-| **Total equipo** | **82,3 h** | **77,0 h** | **159,3 h** | **−800,7 h** | **15,5 h** | **174,8 h** | **Todos los integrantes registraron horas en S7–S10** |
+| **Total equipo** | **82,3 h** | **77,0 h** | **159,3 h** | **−800,7 h** | **30,8 h** | **190,1 h** | **Todos los integrantes registraron horas en S7–S10** |
 
 Valor a $5.000 por hora:
 * **S6–S9 (corte 5-12):** estimado $4.800.000 (960 h); ejecutado **$796.500** (159,3 h = $411.500 en S6 + $385.000 en S7–S9).
-* **S6–S10 (corte 7-12):** estimado $6.000.000 (1.200 h); ejecutado **$874.000** (174,8 h).
+* **S6–S10 (corte 9-12):** estimado $6.000.000 (1.200 h); ejecutado **$950.500** (190,1 h).
 
 **Lectura:** el plan se hace con jornada completa, 40 h semanales por persona (240 h de equipo), tal como pidió
 la profesora en la observación O1 de E2: es el esfuerzo que exige un proyecto real de este tamaño. Lo registrado
 en S6–S9 (159,3 h) representa cerca del 16,6 % de las 960 h planificadas para las 4 semanas de desarrollo (y ~11 %
 de las 720 h teóricas de S7–S9), debido a que el registro contabiliza solo trabajo con entregable en PR (sin reuniones,
-gestión ni estudio) y a la carga académica paralela. Con la incorporación de `#142` y `#147` al 7-12, todos los
-integrantes cuentan con horas declaradas.
+gestión ni estudio) y a la carga académica paralela. Al congelamiento (9-12), las 190,1 h equivalen al 15,8 % de las
+1.200 h de S6–S10, y todos los integrantes cuentan con horas declaradas.
 
 ## 3. Riesgos materializados
 
@@ -142,7 +142,7 @@ los Must que faltan; los Should solo si sobra tiempo según las horas reales reg
 | RUT válido y vigencia de 90 días de la cédula | Validación de RUT y vigencia 23-11; registro con RUT 1-12; número de documento tapado antes de subir 5-12 | #81 (PR #119: 3 h), #85 (PR #117: 5 h), #62 (PR #128: 5 h), #63 (PR #132: 10 h) |
 | Reputación con puntaje de Laplace y su efecto verificado (CI-2) | 27-11 al 4-12 | #68 a #71, #130 (PR #126: 4 h; PR #134: 7 h; PR #140: 2,5 h; PR #141: 0,5 h; PR #143: 2 h); reseñas de demostración en la semilla (PR #136, 2-12, 2 h) |
 | Pruebas extremo a extremo (Playwright) en CI | 7-12 | #82 (PR #147: 12 h; 5 pruebas E2E y job E2E en CI) |
-| Seguridad, proceso y gestión | Seguridad del repositorio público y Dependabot 21-11; registro de migraciones aplicadas en producción 26-11 y 4-12; iteraciones 6–8 y riesgos/replanificación 7-12 | #84, #87, #105 (0,3 h), #111 (0,2 h), #86 (PR #124: 2 h), PR #139 (1 h), bitácora E3 #77 (PR #114: 0,5 h), acta PR #129 (0,5 h), #80 (PR #142: 1,5 h), #75 (2 h) |
+| Seguridad, proceso y gestión | Seguridad del repositorio público y Dependabot 21-11; registro de migraciones aplicadas en producción 26-11 y 4-12; iteraciones 6–8 y riesgos/replanificación 7-12 | #84, #87, #105 (0,3 h), #111 (0,2 h), #86 (PR #124: 2 h), PR #139 (1 h), bitácora E3 #77 (PR #114: 0,5 h), acta PR #129 (0,5 h), #80 (PR #142: 1,5 h), #75 (PR #149: 5 h) |
 
 **En curso al 7-12 (issues abiertos)**
 
